@@ -9,7 +9,8 @@ Contiene parpadeos, ruido visual y sonidos súbitos.
 
 ## Qué hay aquí
 
-- `index.html`: la página del juego
+- `index.html`: la casa de Cyberdurum
+- `organum.html`: la ficha del juego
 - `juego.html`: el juego completo en un solo archivo, también sin conexión
 - `codigo/`: el código por módulos (`audio-*` sonido, `world` iglesia y órgano, `beings` cuerpos y sábanas, `cage` laberinto, `rite` ritual, `guide` guía)
 

@@ -1,78 +1,45 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Cyberdurum: Organum</title>
-<meta name="description" content="Un órgano que piensa en voz alta. Repítelo. Juego experimental en primera persona de Cyberdurum.">
-<meta property="og:title" content="Organum">
-<meta property="og:description" content="Un órgano que piensa en voz alta. Repítelo.">
-<meta property="og:image" content="https://tergiverselab.github.io/organum/portada.png">
-<link rel="icon" href="logo.png">
+<title>Cyberdurum</title>
+<meta name="description" content="Dos tecno cyber gothic sisters del demonio que hacen videojuegos. El primero es Organum.">
+<meta property="og:title" content="Cyberdurum">
+<meta property="og:description" content="Dos tecno cyber gothic sisters del demonio que hacen videojuegos.">
+<meta property="og:image" content="https://tergiverselab.github.io/organum/casa.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Jacquard+24&display=swap">
 <style>
-:root{color-scheme:dark;--k:#050505;--p:#0b0b0b;--w:#eceee9}
+:root{color-scheme:dark;--k:#050505;--w:#eceee9}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--k) url(fondo.png);color:var(--w);font:17px/1.6 DotGothic16,ui-monospace,monospace;overflow-x:clip}
-img{display:block;width:100%;height:auto;image-rendering:pixelated}
-h1,h2{font-family:"Jacquard 24",DotGothic16,serif;font-weight:400;line-height:1;margin:0}
-h2{font-size:clamp(38px,6vw,52px);margin:34px 0 8px}
-p{margin:0 0 14px;max-width:62ch}
+body{margin:0;background:var(--k) url(fondo.png);color:var(--w);font:19px/1.6 DotGothic16,ui-monospace,monospace;overflow-x:clip}
+img{display:block;image-rendering:pixelated}
 a{color:inherit}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-main{max-width:960px;margin:0 auto;background:#0b0b0beb}
+h1,h2{font-family:"Jacquard 24",DotGothic16,serif;font-weight:400;line-height:.9;margin:0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#play{position:relative;aspect-ratio:16/9;background:#000}
-#play iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#go{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center;font:inherit;color:var(--w)}
-#go img{position:absolute;inset:0;height:100%;object-fit:cover}
-#go b{position:relative;background:var(--w);color:var(--k);font-weight:400;font-size:24px;padding:14px 26px}
-#go:hover b,#go:focus-visible b{background:var(--k);color:var(--w);outline:3px solid var(--w)}
-.bar a{display:inline-flex;align-items:center;border:2px solid var(--w);min-height:44px;padding:4px 16px;text-decoration:none}.bar a:hover,.bar a:focus-visible{background:var(--w);color:var(--k)}
-.bar{display:flex;gap:10px;justify-content:flex-end;padding:8px 16px 0}
-.bar button{font:inherit;color:inherit;background:none;border:2px solid var(--w);min-height:44px;padding:4px 16px;cursor:pointer}
-.bar button:hover,.bar button:focus-visible{background:var(--w);color:var(--k);outline:0}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;padding:8px 24px 34px}
-.side{display:grid;gap:12px;align-content:start;padding-top:38px}
-ul{padding-left:1.2em;margin:0 0 14px}li{margin:4px 0}
-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0 0 14px}dt{background:var(--w);color:var(--k);padding:0 8px;justify-self:start}dd{margin:0}
-footer{display:grid;grid-template-columns:minmax(0,312px) minmax(0,1fr);gap:28px;align-items:center;padding:26px 24px 40px}
-footer h2{margin-top:0}
-.note{font-size:14px;text-align:center;padding:8px 16px;margin:0;max-width:none}
-@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);padding:0 16px 26px;gap:8px}.side{padding-top:8px}footer{grid-template-columns:minmax(0,1fr);padding:20px 16px 36px}footer picture{max-width:312px}}
+.top img{width:100%;height:min(66vh,46vw);min-height:330px;object-fit:cover;background:var(--k)}
+.sep{width:100%;height:40px;object-fit:cover}
+.in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:center;padding:44px 24px 64px}
+.bio h2{font-size:clamp(46px,6vw,70px);margin-bottom:22px}
+.bio p{margin:0 0 14px;max-width:40ch}
+.game{display:block;position:relative;text-decoration:none;border:3px solid var(--w)}
+.game img{width:100%;height:auto}
+.game b{display:block;background:var(--w);color:var(--k);font-weight:400;font-size:26px;text-align:center;padding:12px}
+.game:hover b,.game:focus-visible b{background:var(--k);color:var(--w)}
+.game:focus-visible{outline:4px solid var(--w);outline-offset:4px}
+.more{margin:14px 0 0;font-size:16px}
+@media(max-width:760px){.in{grid-template-columns:minmax(0,1fr);gap:26px;padding:26px 16px 48px}}
 </style></head><body>
-<main>
-<h1 class="vh">Organum</h1>
-<picture><source srcset="cab.png" media="(prefers-reduced-motion:reduce)"><img src="cab.gif" width="960" height="320" alt="Organum"></picture>
-<div id="play"><button id="go"><img src="c1.png" alt=""><b>Jugar</b></button></div>
-<div class="bar"><a href="juego.html" download="Organum.html">Descargar</a><button id="fs">Pantalla completa</button></div>
-<div class="cols"><article>
-<p>En una iglesia industrial de Berlín, después de todo, hay un órgano inmenso que tiene conciencia. No toca: piensa. Cada nota es a la vez su idea y su voz.</p>
-<p>A su alrededor, unos chicos enchufados por la nuca repiten de uno en uno lo que oyen. Falta alguien en el círculo.</p>
-<h2>Mira un tubo. Abre la boca.</h2>
-<p>La altura a la que miras es la nota que cantas. Lo que cantes se queda: se graba, se ralentiza y gira con lo que cantaron los demás. Al final hay una sola composición y tú estás dentro.</p>
-<h2>Flotan sábanas</h2>
-<p>Se pueden atravesar. Detrás hay un laberinto de moléculas sin paredes que te paren.</p>
-<ul>
-<li>Primera persona, blanco y negro, de cinco a diez minutos</li>
-<li>Tres finales: equivocarse también es una respuesta, y callarse también</li>
-<li>Todo el sonido se sintetiza mientras juegas</li>
-<li>La próxima vez que entres, alguien cantará lo que cantaste tú</li>
-</ul>
-<h2>Controles</h2>
-<p><strong>WASD</strong> andar · <strong>ratón</strong> mirar · <strong>espacio</strong> cantar · <strong>Esc</strong> pausar. Las demás teclas también hacen algo.</p>
-<p>Para portátil, con auriculares. Contiene parpadeos, ruido visual y sonidos súbitos.</p>
-<h2>English</h2>
-<p>In a ruined industrial church in Berlin stands a vast, conscious organ. It does not play: it thinks. Look at a pipe, open your mouth, sing it back. Whatever you sing stays. First person, black and white, five to ten minutes, three endings. In-game text is in Spanish. Headphones on. Contains flashing images and sudden loud sounds.</p>
-
-</article><div class="side" id="caps"></div></div>
-<img src="sep.gif" width="960" height="40" alt="">
-<footer><picture><source srcset="logo.png" media="(prefers-reduced-motion:reduce)"><img src="logo.gif" width="312" height="312" alt="Cyberdurum: un döner gira sobre un plato de vinilo mientras dos brazos robóticos lo cortan"></picture>
-<div><h2>Cyberdurum</h2><p>Juegos envueltos en papel de aluminio. Sonido, polígono y avería.</p></div></footer>
-</main>
-<script>{
-const caps=['El órgano pensando, con los chicos en el círculo','Dos chicos que te miran','Una sábana flotando en la nave','La congregación que aparece si te quedas quieto','Dentro del laberinto de moléculas'];
-document.getElementById('caps').innerHTML=caps.map((t,i)=>`<img src="c${i+1}.png" width="1280" height="720" loading="lazy" alt="${t}">`).join('');
-const box=document.getElementById('play');const start=()=>{if(box.querySelector('iframe'))return;const f=document.createElement('iframe');f.src='juego.html';f.title='Organum';f.allow='fullscreen; gamepad; autoplay';box.replaceChildren(f);f.onload=()=>f.focus()};
-document.getElementById('go').onclick=start;
-document.getElementById('fs').onclick=()=>{start();try{const p=box.requestFullscreen&&box.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
-}</script></body></html>
+<h1 class="vh">Cyberdurum</h1>
+<picture class="top"><source srcset="casa.png" media="(prefers-reduced-motion:reduce)"><img src="casa.gif" width="960" height="320" alt="Cyberdurum: un döner gira sobre un plato de vinilo entre dos brazos robóticos"></picture>
+<img class="sep" src="sep.gif" alt="">
+<main class="in">
+<section class="bio"><h2>Las hermanas</h2>
+<p>Somos dos tecno cyber gothic sisters del demonio.</p>
+<p>Nos criamos entre un bafle y una freidora.</p>
+<p>Hacemos juegos como se hace un döner: algo enorme gira delante del fuego y nosotras cortamos.</p>
+<p>Lo que cae, suena.</p>
+<p>Organum es el primero.</p></section>
+<section><a class="game" href="juego.html"><picture><source srcset="portada-fija.png" media="(prefers-reduced-motion:reduce)"><img src="portada.gif" width="630" height="500" alt="Organum"></picture><b>Entrar en Organum</b></a>
+<p class="more">En portátil y con auriculares. Contiene parpadeos y sonidos súbitos. <a href="organum.html">Sobre el juego y descarga</a></p></section>
+</main></body></html>
