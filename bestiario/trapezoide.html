@@ -27,7 +27,7 @@ button:active{background:#ece8dc;color:#000}
 <div id="caja"><div id="texto"></div><div id="ops"></div></div>
 <div id="ficha"></div>
 <div id="bf"><button id="bficha">ficha</button></div>
-<div id="ini">toca para acercarte<br><br>arrastra para rodearlo · tócalo para empujarlo<br>con sonido</div>
+<div id="ini">toca para acercarte<br><br>arrastra para rodearlo · toca para empujarlo<br>con sonido</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
 <script src="js/motor.js"></script>
 <script src="js/voz.js"></script>
@@ -35,7 +35,7 @@ button:active{background:#ece8dc;color:#000}
 <script src="js/trapezoide.js"></script>
 <script>
 (function () {
-  B.iniciar(document.getElementById('c'), ['losa', 'niebla'], function (esc) { B.trap.hacer(esc); });
+  B.iniciar(document.getElementById('c'), ['niebla', 'ladrillo'], function (esc) { B.trap.hacer(esc); });
   B.alTocar = function (x) { if (B.dialogo.nodo && B.dialogo.i < B.dialogo.txt.length) B.dialogo.saltar(); else B.trap.empujar(x); };
   var ini = document.getElementById('ini');
   ini.addEventListener('click', function () { ini.style.display = 'none'; B.voz.iniciar(); B.dialogo.ir('inicio'); });
