@@ -51,7 +51,7 @@ O.room = {
     const A = O.audio, S = O.s, now = A.now, k = S.turn / S.turns, F = S.finale, dead = S.end === 'tacet';
     // proximidad a la pared abre el filtro
     const w = Math.max(S.wall, F * .85), base = dead ? 0 : O.smooth(.05, .3, k) * .5 + w * .5;
-    A.to(this.wallG.gain, S.end ? 0 : base * (.1 + .16 * w) * (O.rite.state === 'tú' ? .25 : 1), .25);
+    A.to(this.wallG.gain, S.end ? 0 : base * (.1 + .16 * w) * (O.rite.state === 'tú' ? .25 : 1) * (O.pz.muted ? 0 : 1), .25);
     A.to(this.wallF.frequency, 85 + Math.pow(w, 2.4) * 7500, .2);
     const six = 60 / 126 / 4;
     if (this.next < now - .5) this.next = now + .05;
@@ -63,13 +63,13 @@ O.room = {
       this.next += six;
     }
     A.to(this.choir.gain, dead ? 0 : S.still * S.still * .3 + F * .12, .5);
-    A.to(this.hum.gain, dead ? 0 : .016 + .012 * k, .6); A.to(this.air.gain, S.end ? 1.5 : 3 + 1.5 * k, 1);
+    A.to(this.hum.gain, dead ? 0 : O.pz.luz ? .006 : .016 + .012 * k, .6); A.to(this.air.gain, S.end ? 1.5 : 3 + 1.5 * k, 1);
     // viento: cae al dar la espalda y cuando cantas sin que te toque
     A.to(A.wind.offset, -(1 - S.facing) * 70 - (S.sag || 0) * 180 + Math.sin(S.t * .7) * 6 * (1 + k), .3);
     A.to(this.fallG.gain, S.end ? 0 : F * .12, 1);
     if (F > .01) this.fall.forEach(v => { v.k = (v.k + dt * .021) % 1; const t = 1 - v.k; A.to(v.o.frequency, 27 * Math.pow(2, t * 7), .03); A.to(v.g.gain, Math.pow(Math.sin(Math.PI * v.k), 2) * .5, .03); });
-    if (now > this.lifeAt && !dead && !O.cage.on) { const L = O.life, bag = this.bag && this.bag.length ? this.bag : (this.bag = Object.keys(L).filter(x => x !== 'at' && x !== 'tren').flatMap(x => [x, x]).sort(() => Math.random() - .5)); L[bag.pop()](now + .05); const mine = O.rite.state === 'tú'; this.lifeAt = now + (mine ? 3.5 : .7) + Math.random() * Math.random() * 6; }
-    if (now > this.trainAt && !S.end) { O.life.tren(now); this.trainAt = now + 70 + Math.random() * 50; }
+    if (now > this.lifeAt && !dead && !O.cage.on && !O.lim.on) { const L = O.life, bag = this.bag && this.bag.length ? this.bag : (this.bag = Object.keys(L).filter(x => x !== 'at' && x !== 'tren').flatMap(x => [x, x]).sort(() => Math.random() - .5)); L[bag.pop()](now + .05); const mine = O.rite.state === 'tú'; this.lifeAt = now + (mine ? 3.5 : .7) + Math.random() * Math.random() * 6; }
+    if (now > this.trainAt && !S.end) { O.life.tren(now); O.plaza.trainT = 0; this.trainAt = now + 70 + Math.random() * 50; }
     if (now > this.groanAt && !dead) { this.groan(now); this.groanAt = now + 7 + Math.random() * 14 * (1 - k * .6); }
   }
 };

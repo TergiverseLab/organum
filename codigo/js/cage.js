@@ -3,7 +3,7 @@
    llevas puesto. La fórmula que hay que montar es el último pensamiento del órgano.
    El siguiente átomo late y SUENA desde donde está: se navega de oído. */
 O.cage = {
-  on: false, mix: 0, cool: 0, bleed: 0, visits: 0, n: 32, wrong: 0, hit: 0, bonds: [],
+  on: false, notes: [6, 9, 11, 14, 17], mix: 0, cool: 0, bleed: 0, visits: 0, n: 32, wrong: 0, hit: 0, bonds: [],
   init() {
     const n = this.n; this.d = new Uint8Array(n * n * 4); this.tex = new THREE.DataTexture(this.d, n, n); this.tex.wrapS = this.tex.wrapT = THREE.RepeatWrapping;
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); const U = O.world.U, v = value => ({ value });

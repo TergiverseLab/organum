@@ -31,13 +31,13 @@ O.post = {
         float pr=texture2D(tP,(vUv-.5)*(1.-uZoom)+.5).r;
         gl_FragColor=vec4(max(l,pr*uDecay-.006),0.,0.,1.);}` });
     this.fin = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: vs,
-      uniforms: { uT: { value: 0 }, uRes: { value: new THREE.Vector2() }, tA: { value: null }, tX: { value: null }, uWhite: { value: 0 }, uGrain: { value: .5 }, uInv: { value: 0 }, uFr: { value: 0 } },
+      uniforms: { uT: { value: 0 }, uRes: { value: new THREE.Vector2() }, tA: { value: null }, tX: { value: null }, uWhite: { value: 0 }, uGrain: { value: .5 }, uInv: { value: 0 }, uDark: { value: 0 }, uFr: { value: 0 } },
       fragmentShader: H + `
-      uniform sampler2D tA,tX;uniform float uWhite,uGrain,uInv,uFr;
+      uniform sampler2D tA,tX;uniform float uWhite,uGrain,uInv,uFr,uDark;
       void main(){
         float x=texture2D(tA,vUv).r;vec2 c=vUv-.5;
         x=pow(clamp(x*1.45,0.,1.2),.82);x*=1.-dot(c,c)*1.15;
-        x=mix(x,1.02,uWhite);
+        x=mix(x,1.02,uWhite);x*=1.-uDark;
         vec2 fc=gl_FragCoord.xy;
         // trama 4x4 de la consola y seis grises por canal
         vec2 m2=mod(floor(fc),4.);float ig=(mod(m2.x,2.)*2.+mod(m2.x+m2.y,2.)*1.)*4.+floor(m2.x/2.)*2.+mod(floor(m2.x/2.)+floor(m2.y/2.),2.);ig=(ig+.5)/16.;
@@ -65,8 +65,8 @@ O.post = {
     a.uTear.value = (.012 * S.loud + .06 * S.glitch + .05 * S.finale * S.loud) * k; a.uGl.value = O.clamp(S.glitch) * k;
     a.uDecay.value = S.freeze ? .975 : O.lerp(.74, .9, O.clamp(S.finale * .7 + S.glitch * .4)); a.uZoom.value = .003 + .012 * S.loud * k + S.finale * .006;
     this.pass(this.acc, this.p1);
-    f.tA.value = this.p1.texture; f.tX.value = O.text.tex; f.uWhite.value = S.white; f.uInv.value = S.invert ? 1 : 0; f.uFr.value = O.calm ? 1 : Math.floor(S.t * 20) % 512;
-    f.uGrain.value = O.lerp(.42, .15, S.still) + S.glitch * .4;
+    f.tA.value = this.p1.texture; f.tX.value = O.text.tex; f.uWhite.value = S.white; f.uDark.value = S.dark || 0; f.uInv.value = S.invert ? 1 : 0; f.uFr.value = O.calm ? 1 : Math.floor(S.t * 20) % 512;
+    f.uGrain.value = O.lerp(.42, .15, S.still) * O.opt.grain + S.glitch * .4;
     this.pass(this.fin, null);
     [this.p0, this.p1] = [this.p1, this.p0];
   }

@@ -83,7 +83,7 @@
     /* Tubo. Cuatro registros más una lengüeta que pasa por una boca humana. */
     pipe(n, t, x, y, opt = {}) {
       const A = O.audio, c = A.ctx, end = t + n.d + 1.3, st = O.s.turn / O.s.turns;
-      const pan = A.panner(x, y, O.s.organZ, 14, .55, true); pan.connect(A.organBus);
+      const pan = A.panner(x, y, opt.z ?? O.s.organZ, 14, .55, true); pan.connect(A.organBus);
       const env = G(c, 0, pan), f0 = curveOf(n)[0].f, a = .05 + .1 * Math.random();
       const L = (opt.gain || 1) * .42;
       env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(L * 1.15, t + a); env.gain.setTargetAtTime(L, t + a, .15);
@@ -136,6 +136,11 @@
       o.connect(e); o.start(t); o.stop(t + .25);
     },
     /* Portazo de fábrica: sella cada ofrenda. */
+    // cola de cuchilla contra la noche
+    cut(t, g = .3, x, z) {
+      const A = O.audio, c = A.ctx, s = c.createBufferSource(), e = G(c, 0), b = BQ(c, 'bandpass', 2600, 2.2, e); s.buffer = A.noise; s.connect(b); if (x !== undefined) { const p = A.panner(x, 1.6, z, 3, 1, true); e.connect(p); p.connect(A.life); g *= 3; } else { e.connect(A.master); e.connect(A.metal); }
+      b.frequency.setValueAtTime(1500, t); b.frequency.exponentialRampToValueAtTime(7200, t + .16); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + .05); e.gain.exponentialRampToValueAtTime(.001, t + .22); s.start(t, Math.random() * 3); s.stop(t + .25);
+    },
     slam(t, g = 1) {
       const A = O.audio, c = A.ctx, s = c.createBufferSource(); s.buffer = A.noise;
       const e = G(c, 0), l = BQ(c, 'lowpass', 900, 1, e); s.connect(l); e.connect(A.metal); e.connect(A.verb);

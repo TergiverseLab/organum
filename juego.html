@@ -36,7 +36,15 @@ h1{font:400 clamp(88px,27vw,250px)/.8 "Jacquard 24",DotGothic16,serif;margin:0;c
 #mouth i{display:block;width:60px;height:5px;background:var(--w);border-radius:50%;transition:height .12s,width .12s}
 #mouth.on i{height:62px;width:44px}
 #menu{position:fixed;inset:0;display:grid;place-items:center;background:#050505e6;padding:18px;touch-action:auto}
-#menu div{display:grid;gap:16px;width:min(100%,360px)}
+#menu{overflow:auto}#menu div{display:grid;gap:6px;width:min(100%,380px)}
+select{font:inherit;color:inherit;background:var(--k);border:2px solid var(--w);min-height:40px;padding:2px 8px}
+#act{position:fixed;left:50%;bottom:calc(9% + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:18px;white-space:nowrap}
+#talk{position:fixed;left:0;right:0;bottom:0;display:grid;justify-items:center;padding:0 12px calc(16px + env(safe-area-inset-bottom));z-index:3;touch-action:auto}
+#say,#panel{width:min(100%,760px);background:var(--k);border:3px solid var(--w);padding:18px 20px;min-height:170px}#talk p{margin:0 0 10px}#who{font-weight:400;background:var(--w);color:var(--k);padding:1px 9px}#sub2{font-size:14px}#txt{font-size:21px;line-height:1.45;min-height:3em}.grande #txt{font-size:28px}.grande #line{font-size:26px}.grande #sub{font-size:20px}
+#opts{display:grid;gap:6px;justify-items:start}#opts button{border:0;padding:4px 10px;min-height:40px;text-align:left;font-size:18px}
+#panel{display:grid;gap:12px;justify-items:center;text-align:center}#panel[hidden]{display:none}h2{font:400 46px/1 "Jacquard 24",DotGothic16,serif;margin:0}#pbody{display:grid;gap:14px;justify-items:center;width:100%}#lis{width:200px;height:200px;image-rendering:pixelated;border:2px solid var(--w)}#pbody input[type=range]{width:min(100%,460px)}
+#steps{display:flex;gap:8px}#steps i{width:34px;height:52px;border:2px solid var(--w)}#steps .at{background:#777}#steps .ok{background:var(--w)}#steps .no{background:repeating-linear-gradient(45deg,var(--w) 0 3px,var(--k) 3px 7px)}#hit{min-width:200px;min-height:64px}
+#fin{position:fixed;inset:0;z-index:5;background:var(--k);display:grid;place-items:center;padding:20px;text-align:center;overflow:auto;touch-action:auto}#fin div{display:grid;gap:14px;justify-items:center;max-width:560px}#fin p{margin:0}#fname{font-size:clamp(54px,11vw,96px)}#fall{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:14px;opacity:.6}#fall .ok{background:var(--w);color:var(--k);padding:0 6px}
 #menu label{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
 input[type=range]{accent-color:var(--w);width:160px}input[type=checkbox]{accent-color:var(--w);width:24px;height:24px}
 #guide{position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));display:grid;justify-items:center;gap:4px;padding:0 58px;text-align:center;pointer-events:none}
@@ -52,10 +60,13 @@ input[type=range]{accent-color:var(--w);width:160px}input[type=checkbox]{accent-
 <body>
 <canvas id="c" aria-label="Organum, juego en primera persona"></canvas>
 <main id="title"><h1>Organum</h1>
-<div class="low"><p>Cyberdurum presenta</p><button id="enter" disabled>cargando</button><p id="how"></p><p>Con auriculares y a oscuras. Contiene parpadeos, ruido visual y graves súbitos.</p></div></main>
+<div class="low"><p>Cyberdurum presenta</p><button id="enter" disabled>cargando</button><p id="how"></p><p id="vistos"></p><p>Con auriculares y a oscuras. Contiene parpadeos, ruido visual y graves súbitos.</p></div></main>
 <div id="stick"><span id="knob"></span></div>
 <button id="mouth" aria-label="Cantar"><i></i></button>
 <button id="pause" aria-label="Pausa">II</button>
+<button id="act" hidden></button>
+<section id="talk" hidden><div id="say"><p><b id="who"></b> <span id="sub2"></span></p><p id="txt"></p><div id="opts"></div></div><div id="panel" hidden><h2 id="ptitle"></h2><p id="phelp"></p><div id="pbody"></div><button id="pclose">dejarlo</button></div></section>
+<section id="fin" hidden><div><p id="fnum"></p><h2 id="fname"></h2><p id="ftxt"></p><ul id="fall"></ul><button id="finx">otra vez</button></div></section>
 <button id="again" hidden>otra vez</button>
 <div id="guide" hidden><div id="marks"></div><b id="line"></b><span id="sub"></span></div>
 <div id="mark" hidden><b id="ring"></b></div>
@@ -64,13 +75,18 @@ input[type=range]{accent-color:var(--w);width:160px}input[type=checkbox]{accent-
 <label for="vol">volumen<input id="vol" type="range" min="0" max="1" step=".05"></label>
 <label for="sens">sensibilidad<input id="sens" type="range" min=".3" max="2.5" step=".1"></label>
 <label for="guia">guía en pantalla<input id="guia" type="checkbox"></label>
+<label for="oido">oído<select id="oido"><option value=".12">generoso</option><option value=".075">normal</option><option value=".045">fino</option></select></label>
+<label for="res">imagen<select id="res"><option value="180">rota</option><option value="300">PlayStation</option><option value="480">nítida</option></select></label>
+<label for="grano">grano<input id="grano" type="range" min="0" max="2" step=".1"></label>
+<label for="inv">invertir mirada<input id="inv" type="checkbox"></label>
+<label for="grande">letra grande<input id="grande" type="checkbox"></label>
 <label for="plain">texto descifrado<input id="plain" type="checkbox"></label>
 <label for="soft">menos parpadeo<input id="soft" type="checkbox"></label>
 <button id="re">empezar de nuevo</button>
 <p style="margin:0;text-align:center">Cyberdurum</p></div></section>
 <script>
 const coarse=matchMedia('(pointer:coarse)').matches;if(coarse)document.body.classList.add('touch');
-document.getElementById('how').textContent=coarse?'Pulgar izquierdo: andar. Derecho: mirar. La boca: mantener y arrastrar.':'WASD: andar. Ratón: mirar. Espacio o clic: mantener. Las demás teclas: también. Esc: pausa.';
+document.getElementById('how').textContent=coarse?'Pulgar izquierdo: andar. Derecho: mirar. La boca: mantener y arrastrar.':'WASD: andar. Ratón: mirar. Espacio o clic: cantar. E: hablar y tocar. Las demás teclas: también. Esc: pausa.';
 addEventListener('error',e=>{const b=document.getElementById('enter');if(!document.body.classList.contains('in')){b.textContent='no arranca';document.getElementById('how').textContent='Este navegador no ha podido encender el 3D ('+(e.message||'carga')+').'}});
 </script>
 <script>
@@ -337,7 +353,7 @@ O.audio = {
     /* Tubo. Cuatro registros más una lengüeta que pasa por una boca humana. */
     pipe(n, t, x, y, opt = {}) {
       const A = O.audio, c = A.ctx, end = t + n.d + 1.3, st = O.s.turn / O.s.turns;
-      const pan = A.panner(x, y, O.s.organZ, 14, .55, true); pan.connect(A.organBus);
+      const pan = A.panner(x, y, opt.z ?? O.s.organZ, 14, .55, true); pan.connect(A.organBus);
       const env = G(c, 0, pan), f0 = curveOf(n)[0].f, a = .05 + .1 * Math.random();
       const L = (opt.gain || 1) * .42;
       env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(L * 1.15, t + a); env.gain.setTargetAtTime(L, t + a, .15);
@@ -390,6 +406,11 @@ O.audio = {
       o.connect(e); o.start(t); o.stop(t + .25);
     },
     /* Portazo de fábrica: sella cada ofrenda. */
+    // cola de cuchilla contra la noche
+    cut(t, g = .3, x, z) {
+      const A = O.audio, c = A.ctx, s = c.createBufferSource(), e = G(c, 0), b = BQ(c, 'bandpass', 2600, 2.2, e); s.buffer = A.noise; s.connect(b); if (x !== undefined) { const p = A.panner(x, 1.6, z, 3, 1, true); e.connect(p); p.connect(A.life); g *= 3; } else { e.connect(A.master); e.connect(A.metal); }
+      b.frequency.setValueAtTime(1500, t); b.frequency.exponentialRampToValueAtTime(7200, t + .16); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + .05); e.gain.exponentialRampToValueAtTime(.001, t + .22); s.start(t, Math.random() * 3); s.stop(t + .25);
+    },
     slam(t, g = 1) {
       const A = O.audio, c = A.ctx, s = c.createBufferSource(); s.buffer = A.noise;
       const e = G(c, 0), l = BQ(c, 'lowpass', 900, 1, e); s.connect(l); e.connect(A.metal); e.connect(A.verb);
@@ -562,7 +583,7 @@ O.room = {
     const A = O.audio, S = O.s, now = A.now, k = S.turn / S.turns, F = S.finale, dead = S.end === 'tacet';
     // proximidad a la pared abre el filtro
     const w = Math.max(S.wall, F * .85), base = dead ? 0 : O.smooth(.05, .3, k) * .5 + w * .5;
-    A.to(this.wallG.gain, S.end ? 0 : base * (.1 + .16 * w) * (O.rite.state === 'tú' ? .25 : 1), .25);
+    A.to(this.wallG.gain, S.end ? 0 : base * (.1 + .16 * w) * (O.rite.state === 'tú' ? .25 : 1) * (O.pz.muted ? 0 : 1), .25);
     A.to(this.wallF.frequency, 85 + Math.pow(w, 2.4) * 7500, .2);
     const six = 60 / 126 / 4;
     if (this.next < now - .5) this.next = now + .05;
@@ -574,13 +595,13 @@ O.room = {
       this.next += six;
     }
     A.to(this.choir.gain, dead ? 0 : S.still * S.still * .3 + F * .12, .5);
-    A.to(this.hum.gain, dead ? 0 : .016 + .012 * k, .6); A.to(this.air.gain, S.end ? 1.5 : 3 + 1.5 * k, 1);
+    A.to(this.hum.gain, dead ? 0 : O.pz.luz ? .006 : .016 + .012 * k, .6); A.to(this.air.gain, S.end ? 1.5 : 3 + 1.5 * k, 1);
     // viento: cae al dar la espalda y cuando cantas sin que te toque
     A.to(A.wind.offset, -(1 - S.facing) * 70 - (S.sag || 0) * 180 + Math.sin(S.t * .7) * 6 * (1 + k), .3);
     A.to(this.fallG.gain, S.end ? 0 : F * .12, 1);
     if (F > .01) this.fall.forEach(v => { v.k = (v.k + dt * .021) % 1; const t = 1 - v.k; A.to(v.o.frequency, 27 * Math.pow(2, t * 7), .03); A.to(v.g.gain, Math.pow(Math.sin(Math.PI * v.k), 2) * .5, .03); });
-    if (now > this.lifeAt && !dead && !O.cage.on) { const L = O.life, bag = this.bag && this.bag.length ? this.bag : (this.bag = Object.keys(L).filter(x => x !== 'at' && x !== 'tren').flatMap(x => [x, x]).sort(() => Math.random() - .5)); L[bag.pop()](now + .05); const mine = O.rite.state === 'tú'; this.lifeAt = now + (mine ? 3.5 : .7) + Math.random() * Math.random() * 6; }
-    if (now > this.trainAt && !S.end) { O.life.tren(now); this.trainAt = now + 70 + Math.random() * 50; }
+    if (now > this.lifeAt && !dead && !O.cage.on && !O.lim.on) { const L = O.life, bag = this.bag && this.bag.length ? this.bag : (this.bag = Object.keys(L).filter(x => x !== 'at' && x !== 'tren').flatMap(x => [x, x]).sort(() => Math.random() - .5)); L[bag.pop()](now + .05); const mine = O.rite.state === 'tú'; this.lifeAt = now + (mine ? 3.5 : .7) + Math.random() * Math.random() * 6; }
+    if (now > this.trainAt && !S.end) { O.life.tren(now); O.plaza.trainT = 0; this.trainAt = now + 70 + Math.random() * 50; }
     if (now > this.groanAt && !dead) { this.groan(now); this.groanAt = now + 7 + Math.random() * 14 * (1 - k * .6); }
   }
 };
@@ -778,18 +799,23 @@ O.glsl = {
       float fo=.5+.5*sin(atan(vL.y,vL.x)*13.+vL.z+length(vL.xy)*3.);
       e=.03+.55*fold*fold+.13*fo*smoothstep(.5,1.6,length(vL.xy))+.10*max(N.y,0.)+mole*(.09+uAmp*.4)*smoothstep(1.5,.2,length(vL.xy)); al=.32*(.4+.6*fo); e*=1.-uFall*.75;
     }
+    else if(k==10.){vec2 q=abs(N.x)>.5?vP.zy:vP.xy;q=floor(q*22.)/22.;float s=step(.5,fract(q.x*2.2));vec2 c=q*vec2(2.2,1.6);al*=.62+.16*s-.3*(1.-step(.5,abs(fract(c.x)-.5)*2.+abs(fract(c.y)-.5)*2.))*(.6+.4*h21(floor(c)));al*=1.-.35*smoothstep(.55,.8,vn(vec3(q*.7,2.)));al*=mix(.45,1.,step(.12,vP.y));}
+    else if(k==11.){vec3 q=vP*3.2;vec3 g=step(.06,fract(q));float m=abs(N.y)>.5?g.x*g.z:abs(N.x)>.5?g.y*g.z:g.x*g.y;al*=.35+.65*m*(.85+.15*h31(floor(q)));}
+    else if(k==12.){vec2 q=floor(vP.xz*26.);al*=.34+.34*h21(q)+.18*step(.5,fract((q.x+q.y)*.125));al*=1.-.4*smoothstep(.6,.75,vn(vec3(vP.xz*.5,7.)));}
+    else if(k==13.){vec2 g=step(.03,fract(vP.xz*.83));al*=(.4+.6*g.x*g.y)*(.9+.1*h21(floor(vP.xz*18.)));}
+    else if(k==14.){vec2 q=vP.xz;float r=sin(q.x*5.+uT*1.3+sin(q.y*4.+uT))*sin(q.y*6.-uT*1.1+sin(q.x*3.));al=.25;e+=.18+.5*smoothstep(.55,.95,abs(r));}
     float w=waves(N); float f=exp(-D*.015);
     float au=uAura/(1.+D*D*.13)*max(dot(N,V),.15);
     float lum=al*(sky+w*1.5+au+uDay*.55*(.4+.6*max(N.z,0.)))+e;
     if(k!=2.)lum=lum*f+(1.-f)*.075*(.7+w);
     // G y B llevan orientación y distancia: el revelado saca de ahí las aristas
-    float code=k==2.||k==7.||k==8.||k==9.?0.:k==4.?.5:.5+.5*dot(N,vec3(.52,.31,.79));
+    float code=k==2.||k==7.||k==8.||k==9.?0.:k==4.||k==14.?.5:.5+.5*dot(N,vec3(.52,.31,.79));
     gl_FragColor=vec4(lum,code,k==2.?0.:clamp(1.-log(1.+D)/4.4,0.,1.),1.);
   }`,
 
   sheetVert: `
   attribute vec4 aA; varying vec3 vP,vN,vL; varying vec4 vA; varying float vGlow; varying vec4 vQ;
-  uniform float uT,uPh,uFall,uAmp; uniform vec2 uSnap;
+  uniform float uT,uPh,uFall,uAmp,uBed; uniform vec2 uSnap;
   void main(){
     vec2 q=position.xy; float r=length(q),a=atan(q.y,q.x); vA=vec4(9.,.8,0.,0.); vL=vec3(q,0.); vGlow=0.; vN=vec3(0,1,0);
     float cap=min(r/.72,1.)*1.57, out1=max(r-.72,0.);
@@ -802,7 +828,7 @@ O.glsl = {
     p+=uAmp*.05*sin(vec3(37.,41.,29.)*uT+q.xyx*20.);
     vec3 g=vec3(q.x*1.1,.03+.10*abs(sin(q.x*5.+sin(q.y*4.)*2.))*exp(-r*.4),q.y*1.1);
     float k=uFall*uFall;
-    vec4 w=modelMatrix*vec4(p,1.); vec4 gw=vec4(modelMatrix[3].x+g.x*1.6,g.y,modelMatrix[3].z+g.z*1.6,1.);
+    vec4 w=modelMatrix*vec4(p,1.); vec4 gw=vec4(modelMatrix[3].x+g.x*mix(1.6,.62,step(.1,uBed)),g.y+uBed,modelMatrix[3].z+g.z*mix(1.6,1.05,step(.1,uBed)),1.);
     w=mix(w,gw,smoothstep(0.,1.,k)); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; vQ=vec4(vP*gl_Position.w,gl_Position.w);
     if(gl_Position.w>.05){vec3 q=gl_Position.xyz/gl_Position.w;q.xy=floor(q.xy*uSnap+.5)/uSnap;gl_Position.xyz=q*gl_Position.w;}
   }`.replace('smooth_(r)', 'smoothstep(.2,1.3,r)'),
@@ -886,13 +912,13 @@ O.post = {
         float pr=texture2D(tP,(vUv-.5)*(1.-uZoom)+.5).r;
         gl_FragColor=vec4(max(l,pr*uDecay-.006),0.,0.,1.);}` });
     this.fin = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: vs,
-      uniforms: { uT: { value: 0 }, uRes: { value: new THREE.Vector2() }, tA: { value: null }, tX: { value: null }, uWhite: { value: 0 }, uGrain: { value: .5 }, uInv: { value: 0 }, uFr: { value: 0 } },
+      uniforms: { uT: { value: 0 }, uRes: { value: new THREE.Vector2() }, tA: { value: null }, tX: { value: null }, uWhite: { value: 0 }, uGrain: { value: .5 }, uInv: { value: 0 }, uDark: { value: 0 }, uFr: { value: 0 } },
       fragmentShader: H + `
-      uniform sampler2D tA,tX;uniform float uWhite,uGrain,uInv,uFr;
+      uniform sampler2D tA,tX;uniform float uWhite,uGrain,uInv,uFr,uDark;
       void main(){
         float x=texture2D(tA,vUv).r;vec2 c=vUv-.5;
         x=pow(clamp(x*1.45,0.,1.2),.82);x*=1.-dot(c,c)*1.15;
-        x=mix(x,1.02,uWhite);
+        x=mix(x,1.02,uWhite);x*=1.-uDark;
         vec2 fc=gl_FragCoord.xy;
         // trama 4x4 de la consola y seis grises por canal
         vec2 m2=mod(floor(fc),4.);float ig=(mod(m2.x,2.)*2.+mod(m2.x+m2.y,2.)*1.)*4.+floor(m2.x/2.)*2.+mod(floor(m2.x/2.)+floor(m2.y/2.),2.);ig=(ig+.5)/16.;
@@ -920,8 +946,8 @@ O.post = {
     a.uTear.value = (.012 * S.loud + .06 * S.glitch + .05 * S.finale * S.loud) * k; a.uGl.value = O.clamp(S.glitch) * k;
     a.uDecay.value = S.freeze ? .975 : O.lerp(.74, .9, O.clamp(S.finale * .7 + S.glitch * .4)); a.uZoom.value = .003 + .012 * S.loud * k + S.finale * .006;
     this.pass(this.acc, this.p1);
-    f.tA.value = this.p1.texture; f.tX.value = O.text.tex; f.uWhite.value = S.white; f.uInv.value = S.invert ? 1 : 0; f.uFr.value = O.calm ? 1 : Math.floor(S.t * 20) % 512;
-    f.uGrain.value = O.lerp(.42, .15, S.still) + S.glitch * .4;
+    f.tA.value = this.p1.texture; f.tX.value = O.text.tex; f.uWhite.value = S.white; f.uDark.value = S.dark || 0; f.uInv.value = S.invert ? 1 : 0; f.uFr.value = O.calm ? 1 : Math.floor(S.t * 20) % 512;
+    f.uGrain.value = O.lerp(.42, .15, S.still) * O.opt.grain + S.glitch * .4;
     this.pass(this.fin, null);
     [this.p0, this.p1] = [this.p1, this.p0];
   }
@@ -1169,7 +1195,7 @@ O.post = {
     init(scene) {
       const g = new THREE.PlaneGeometry(2.7, 2.7, 24, 24); g.setAttribute('aA', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4));
       [[-3.6, 20, 1.1], [5, 11, 1.3], [-8, -3, 1.5], [8.2, -6, 1.2], [3, 27, 1.7], [-6, 15, 2.1], [6, -13, 1.9], [-1, 2, 2.4]].forEach(([x, z, s], i) => {
-        const own = { uPh: { value: i }, uFall: { value: 0 } }, m = new THREE.Mesh(g, O.world.mat(own, O.glsl.sheetVert)); m.frustumCulled = false; m.scale.setScalar(s);
+        const own = { uPh: { value: i }, uFall: { value: 0 }, uBed: { value: 0 } }, m = new THREE.Mesh(g, O.world.mat(own, O.glsl.sheetVert)); m.frustumCulled = false; m.scale.setScalar(s);
         const high = i > 3; m.position.set(x, high ? 6 + i * .7 : 2.35, z); scene.add(m); this.list.push({ m, i, high, home: m.position.clone(), v: new V3(), ph: i * 1.7, used: false, u: m.material.uniforms, amp: 0 });
       });
     },
@@ -1187,11 +1213,11 @@ O.post = {
         const p = s.m.position, w = 1.5 + S.loud * 2.2 + (s.i % 3) * .2; s.ph += dt * w; s.u.uPh.value = s.ph; const pulse = Math.max(0, Math.cos(s.ph));
         s.v.y += (pulse * pulse * .62 - .17 - (p.y - s.home.y) * .22) * dt;
         const t = S.t * .09 + s.i * 2; s.v.x += ((s.home.x + Math.sin(t) * 3) - p.x) * .05 * dt; s.v.z += ((s.home.z + Math.cos(t * .8) * 4) - p.z) * .05 * dt;
-        const dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz); if (S.playing && !S.end && S.still > .4 && d < 14 && !s.high) { s.v.x += dx / d * .3 * dt; s.v.z += dz / d * .3 * dt; } // se acercan a lo que no se mueve
+        const dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz); if (S.playing && !S.end && S.still > .4 && d < 14 && !s.high && !O.pz.atBed) { s.v.x += dx / d * .3 * dt; s.v.z += dz / d * .3 * dt; } // se acercan a lo que no se mueve
         s.v.multiplyScalar(Math.exp(-dt * .9)); p.addScaledVector(s.v, dt); s.m.rotation.y += dt * .07; s.m.rotation.x = s.v.z * .4; s.m.rotation.z = -s.v.x * .4;
         s.amp = O.damp(s.amp, d < 5 ? 1 - d / 5 : 0, 3, dt); s.u.uAmp.value = s.amp;
         if (s.pan) { const A = O.audio; A.place(s.pan, p.x, p.y, p.z); A.to(s.g.gain, S.end ? 0 : (.5 + pulse) * (1 + s.amp * 2), .1); A.to(s.r.gain, S.end ? 0 : .02 + s.amp * .12 * (1 - pulse), .1); }
-        if (S.playing && !S.end && !O.cage.on && O.cage.cool <= 0 && d < 1.05 * s.m.scale.x && !s.high) O.cage.enter(s);
+        if (S.playing && !S.end && !O.cage.on && O.cage.cool <= 0 && !O.pz.atBed && !O.ui.on && d < 1.05 * s.m.scale.x && !s.high) O.cage.enter(s);
       });
     }
   };
@@ -1204,7 +1230,7 @@ O.post = {
    llevas puesto. La fórmula que hay que montar es el último pensamiento del órgano.
    El siguiente átomo late y SUENA desde donde está: se navega de oído. */
 O.cage = {
-  on: false, mix: 0, cool: 0, bleed: 0, visits: 0, n: 32, wrong: 0, hit: 0, bonds: [],
+  on: false, notes: [6, 9, 11, 14, 17], mix: 0, cool: 0, bleed: 0, visits: 0, n: 32, wrong: 0, hit: 0, bonds: [],
   init() {
     const n = this.n; this.d = new Uint8Array(n * n * 4); this.tex = new THREE.DataTexture(this.d, n, n); this.tex.wrapS = this.tex.wrapT = THREE.RepeatWrapping;
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); const U = O.world.U, v = value => ({ value });
@@ -1276,6 +1302,265 @@ O.cage = {
 
 </script>
 <script>
+/* LO QUE DICEN. Hikikomorantes del mundo y Lilupeti.
+   Nodo: { t: texto, w: quién (si cambia), o: [[respuesta, nodo], …], n: nodo siguiente, fx } */
+O.lines = {
+  // bautismos: Lilu te pone uno y el final te llama así
+  names: ['Zumbido en Pijama', 'Persiana que se Arrepiente', 'Domingo con Enchufe', 'Croqueta con Cobertura', 'Moqueta que Mira', 'Gerundio sin Funda', 'Tobillo de Última Hora', 'Nevera que Reza', 'Eco con Derecho a Cocina', 'Trámite de Luna'],
+  kids: [
+    { name: 'Michi Estándar', sub: 'Osaka · 1.204 días en postura', a: { t: 'No me mires la cara, está lubricando píxeles. Llevo la sonrisa en cuarentena por exceso de uso.', o: [['¿Cuánto le falta?', 'b'], ['¿Qué hacéis aquí?', 'c'], ['Que se mejore.']] },
+      b: { t: 'El uno por ciento. Es el uno más gordo de la aritmética: desayuna, opina y ha pedido la baja.', o: [['Pues se te oye cantar.', 'd'], ['Suerte.']] }, d: { t: 'Eso es fonofantasmia. La boca va por libre y a fin de mes me pasa la factura.' },
+      c: { t: 'Somos el coro de los horizontáleos. El Tecnoórgano mastica un pensamiento y nosotros se lo devolvemos rechupado, con un poquito de cuna.', o: [['¿Y si desafino?', 'e'], ['Ya veo.']] }, e: { t: 'El desafine es su yogur. Se lo guarda en una nevera que no está en ningún edificio.' } },
+    { name: 'Nines Taquigrafía', sub: 'Cuenca · tres inviernos plegada', a: { t: 'Habla en minúscula. La pared está de resaca y muerde las vocales abiertas.', o: [['¿Qué hay detrás?', 'b'], ['¿Cómo has llegado?', 'c'], ['perdón.']] },
+      b: { t: 'La Tecnorave Eterna, emparedada en su propio sudor como un fósil con abono anual. Tiene huecos. Golpéale los huecos y te bautiza la muñeca.', o: [['¿Dónde?', 'e'], ['Paso.']] }, e: { t: 'A la derecha del derecho, pasados los pilares. Donde te tiriten los empastes.' },
+      c: { t: 'Cerré mi cuarto por dentro con tanta educación que se abrió por detrás. Mi madre me pasa croquetas por la gatera del espacio.', o: [['¿Las cogiste?', 'd'], ['Qué madre.']] }, d: { t: 'Tres. Una tenía cobertura.' } },
+    { name: 'Pertti Voltaje', sub: 'Kotka · 611 noches al dos por ciento', a: { t: '¿Traes cargador, o vienes a ver cómo me apago con buenos modales?', o: [['No traigo.', 'b'], ['¿De cuál?', 'c'], ['¿Dónde hay luz?', 'd']] },
+      b: { t: 'Entonces eres creyente.' }, c: { t: 'Del redondo, del extinto, del que entraba a la primera. Vivo al dos por ciento desde marzo. Al dos por ciento los muebles te tratan de usted.', o: [['¿Y no hay luz aquí?', 'd'], ['Ánimo.']] },
+      d: { t: 'En el cuadro, a la izquierda de la izquierda. Zumba con cojera. Hay que peinarle el zumbido hasta los cincuenta justos, y entonces deja de doler la palabra salón.' } },
+    { name: 'Dagmara Pan Cerrado', sub: 'Łódź · ocho años, con descansos', a: { t: 'Yo salgo muchísimo. Salgo con una constancia de opositora. El problema son los ojos, que siempre llegan antes a la cama.', o: [['¿Adónde vas?', 'b'], ['¿Qué te pasa?', 'e']] },
+      b: { t: 'A por pan. La panadería tiene un horario metafísico: abre a las seis, y las seis están descatalogadas. En la puerta hay un alto con peto que huele a domingo.', o: [['¿Quién?', 'c'], ['¿Y por qué no abren?', 'e']] }, c: { t: 'Lilupeti. No lo pronuncies entero, que viene en dos tomos.' },
+      e: { t: 'Hipótesis: si nadie compra el pan, no amanece. Corolario: el hambre es un huso horario. Inconsistencia: huele a pan.' } },
+    { name: 'Wen Minuto 400', sub: 'Chongqing · 47 días, recién desempaquetada', a: { t: '¿Tú también te caíste por el vídeo de nueve horas donde respira una moqueta?', o: [['¿Qué vídeo?', 'b'], ['Sí.', 'c'], ['¿Dónde está la moqueta?', 'd']] },
+      b: { t: 'Pasillo, pasillo, fluorescente, pasillo. En el minuto 400 alguien tose con tu apellido. Le di a me gusta por educación y me salió una iglesia.', o: [['¿Y el pasillo?', 'd'], ['No, gracias.']] }, c: { t: 'Entonces somos primos de algoritmo. No me hagas espóiler de mí.' },
+      d: { t: 'Detrás del órgano hay más órgano: el aire que no suena. Se ha quedado haciendo pasillos. Se entra por la puerta de la limpieza, a la derecha, cerca de la salida. Ve con la oreja por delante.' } },
+    { name: 'Toñi Osito', sub: 'Badalona · desde la mudanza', a: { t: 'Las sábanas esas son mías. Bueno, una. La de los ositos, que se licenció en medusa.', o: [['¿Por qué flotan?', 'b'], ['¿Se las puede ayudar?', 'c'], ['No veo ositos.', 'd']] },
+      b: { t: 'Insomnio textil. Una sábana que nadie duerme fermenta, coge gases de luna y se cree techo.', o: [['¿Y si las acuesto?', 'c'], ['Ya.']] }, c: { t: 'Hay una cama a la izquierda, cerca de la salida. Arrímate y quédate quieto con calidad de mueble. Te tomarán por colchón, que es lo más bonito que te va a pasar esta noche.' }, d: { t: 'Desertaron. Los ositos sí que durmieron, los muy funcionarios.' } },
+    { name: 'Abdou Censo', sub: 'Dakar · 220 días y una tarde', a: { t: 'Llevo el censo tubular. Cada noche nacen siete y ninguno trae madre.', o: [['Vosotros sois siete.', 'b'], ['¿Qué pasa cuando cantas?', 'c']] },
+      b: { t: 'Ya. Las matemáticas tienen a veces un humor de portera.' }, c: { t: 'Que te verticalizas. Se te van los codos, te crece un labio de plomo y por fin alguien te sopla con intención.' } },
+    { name: 'Tú', sub: 'de la última vez', a: { t: 'Te dejaste la boca abierta al irte y me ha entrado corriente. He echado raíces en tu sostenido.', o: [['¿Quién eres?', 'b'], ['¿Qué quieres?', 'c']] }, b: { t: 'Tu eco, con derecho a cocina. Ibas bajo de tono y alto de pena.' }, c: { t: 'Que esta vez salgas tú. Yo ya tengo el hueco hecho a mi forma.' } }
+  ],
+  pipe: [{ name: 'Un tubo', a: { t: 'Silba con acento de cuarto cerrado. Dice tu nombre, pero con más metal.' } }, { name: 'Un tubo', a: { t: 'Dentro hay alguien pasando la aspiradora muy lejos.' } }, { name: 'Un tubo', a: { t: 'Está templado como un mando que alguien acaba de soltar.' } }],
+  lilu: {
+    first: { a: { w: 'Peti', t: 'Buenas.', n: 'b' }, b: { w: 'Lilu', t: 'Buenas, dice. Las 05:59 no son buenas ni malas, son un mueble. Llevan ahí desde que tengo bolsillo.', n: 'b2' }, b2: { w: 'Lilu', t: () => 'Ven que te bautice, que vienes sin nombre. Tú eres ' + O.pz.name() + '.', o: [['¿Y quién eres tú?', 'c'], ['¿Qué esperáis?', 'd'], ['¿Me puedo ir?', 'e']] },
+      c: { w: 'Peti', t: 'Yo soy Peti.', n: 'c2' }, c2: { w: 'Lilu', t: 'Y yo la que lo piensa. Él pone la altura y yo la calefacción. Juntos sumamos una persona y media, o un andén.', o: [['¿Qué esperáis?', 'd'], ['¿Me puedo ir?', 'e']] },
+      d: { w: 'Lilu', t: 'El tren. Pero no sale hasta que amanezca, y no amanece porque la noche es autónoma y no le salen las cuentas.', n: 'd2' }, d2: { w: 'Peti', t: 'Le faltan tres cosas.', n: 'd3' },
+      d3: { w: 'Lilu', t: 'Un zumbido peinado a cincuenta. Una sábana dormida. Y la muñeca sellada por la pared. Con eso la noche factura y se va a su casa.', o: [['¿Y entonces?', 'd4'], ['Voy.']], fx: 'encargo' }, d4: { w: 'Peti', t: 'Entonces, las seis.' },
+      e: { w: 'Lilu', t: 'Por poder. Pero fuera es un dentro con farolas. Mira los balcones: todos despiertos, todos mirando la misma nevera.', o: [['¿Qué esperáis?', 'd'], ['Vuelvo dentro.']] } },
+    some: k => ({ a: { w: 'Lilu', t: ['Vienes con las manos vacías y la cara llena. Es al revés, ', 'Una de tres. La noche ha notado un pinchazo, ', 'Dos de tres. La noche está mirando el móvil con disimulo, '][k] + O.pz.name() + '.', n: 'b', fx: 'encargo' }, b: { w: 'Peti', t: O.pz.falta() } }),
+    all: { a: { w: 'Lilu', t: 'Hueles a luz, a sueño y a sudor emparedado. Díselo tú, Peti, que a mí me da la risa.', n: 'b' }, b: { w: 'Peti', t: 'Son las seis.', o: [['Que amanezca.', 'c'], ['Todavía no.', 'd']] }, c: { w: 'Lilu', t: 'Tápate los ojos. No, mentira. Míralo.', fx: 'seis' }, d: { w: 'Peti', t: 'Aquí estamos.' } }
+  },
+  puesto: { a: { w: 'Rata uno', t: 'Aquí se corta con la cola. Es de cuchilla. No la mires de frente, que te peina.', o: [['Ponme una tira.', 'b'], ['¿Qué es eso que gira?', 'c'], ['¿Y si me subo yo?', 'd'], ['Adiós.']] }, b: { w: 'Rata dos', t: 'Marchando. Cae en sol. Se come con los oídos y mancha igual.', fx: 'tira' },
+    c: { w: 'Rata dos', t: 'La noche. Le damos fuego por un lado para que por el otro siga siendo noche.', o: [['¿Y si me subo yo?', 'd'], ['Que aproveche.']] }, d: { w: 'Rata uno', t: 'Hay sitio en el pincho. Se gira muy a gusto. No duele: suena. Pero no se baja.', o: [['Quiero girar.', 'e'], ['Otro día.']] }, e: { w: 'Rata dos', t: '¡Uno con todo!', fx: 'girar' } },
+  cama: { name: 'Una cama', sub: 'hecha a tu medida', a: { t: 'Está hecha por alguien que te conoce. El hueco ya tiene tu forma. La pantalla se ha puesto en pausa para no despertarte.', o: [['Acostarme.', 'b'], ['No.']] }, b: { t: 'Cinco minutos.', fx: 'acostar' } },
+  persiana: { name: 'La persiana', a: { t: 'Detrás hay una claridad de verdad, con gente dentro.', o: [['Subirla.', 'b'], ['Dejarla.']] }, b: { t: 'Pesa como una siesta de años. Sube.', fx: 'subir' } }
+};
+
+</script>
+<script>
+/* CONVERSAR Y TOCAR COSAS. Un solo botón contextual y un panel. Mientras el panel
+   está abierto el rito espera: nadie te mete prisa para hablar. */
+O.ui = {
+  on: false, near: null, $: id => document.getElementById(id), list: [],
+  add(o) { this.list.push(o); }, // { pos, r, label(), use(), if() }
+  open() { this.on = true; O.input.k = {}; O.input.mouth = false; O.input.had = false; document.exitPointerLock && document.exitPointerLock(); this.$('talk').hidden = false; },
+  close() { if (!this.on) return; this.on = false; this.$('talk').hidden = true; this.$('panel').hidden = true; this.end && this.end(); this.end = null; this.wait = .5; if (!O.touch) O.input.lock(O.cv); },
+  // --- diálogo
+  talk(tree, who, throat, pos) { this.tree = tree; this.who = who; this.thr = throat; this.pos = pos; this.$('panel').hidden = true; this.$('say').hidden = false; this.open(); this.go('a'); },
+  go(k) {
+    const n = k && this.tree[k]; if (!n) return this.close(); this.node = n; const w = n.w || this.who.name; this.$('who').textContent = w; this.$('sub2').textContent = n.w ? '' : this.who.sub || ''; this.full = typeof n.t === 'function' ? n.t() : n.t; this.shown = 0; this.skip = false; this.$('txt').textContent = ''; this.$('opts').replaceChildren(); this.babble(this.full, w === 'Lilu' ? O.lines.vLilu : w === 'Peti' ? O.lines.vPeti : w === 'Rata uno' ? O.lines.vR1 : w === 'Rata dos' ? O.lines.vR2 : this.thr); if (n.fx) O.pz.fx(n.fx);
+  },
+  options() {
+    const n = this.node, o = n.o || (n.n ? [['…', n.n]] : [['Adiós.']]); this.$('opts').replaceChildren(...o.map((q, i) => { const b = document.createElement('button'); b.textContent = (O.touch ? '' : i + 1 + '  ') + q[0]; b.onclick = () => this.go(q[1]); return b; })); if (!O.touch) this.$('opts').firstChild.focus({ preventScroll: true });
+  },
+  // habla de verdad: las vocales de la frase, cantadas por su garganta a toda prisa
+  async babble(t, T) {
+    if (!T) return; const R = Math.random, id = this.bid = (this.bid || 0) + 1, notes = []; let at = 0, n = 10 + R() * 6; for (const ch of t.toLowerCase()) { const v = O.voices.VOW[ch]; if (v !== undefined) { n = O.clamp(n + (R() * 6 - 3 | 0), 7, 22); notes.push({ t: at, d: .055 + R() * .04, f: 25 * n * (T.up || 1), v }); at += .1; } else at += ch === ' ' ? .035 : /[.,:?]/.test(ch) ? .2 : .012; }
+    const b = await O.canon.render(notes, { ...T, att: .012, rel: .03, port: .02, vd: 0 }, .4); if (id !== this.bid || !this.on) return; this.src && this.src.s.stop(); this.src = O.canon.play(b, this.pos, O.audio.now + .02, .7);
+  },
+  key(c) {
+    if (c === 'Escape') return this.close(); if (this.pkey) return this.pkey(c); const m = /^(?:Digit|Numpad)([1-4])$/.exec(c), b = this.$('opts').children; if (this.shown <= this.full.length || !b.length) { if (['Space', 'Enter', 'KeyE'].includes(c)) this.skip = true; return; } if (m && b[m[1] - 1]) b[m[1] - 1].click(); else if (['Space', 'KeyE'].includes(c)) (document.activeElement && document.activeElement.parentNode === this.$('opts') ? document.activeElement : b[0]).click(); else if (c === 'ArrowDown' || c === 'ArrowUp') { const i = [...b].indexOf(document.activeElement); b[(i + (c === 'ArrowDown' ? 1 : b.length - 1)) % b.length].focus(); }
+  },
+  act() { if (this.near && !this.on) this.near.use(); },
+  init() { this.$('pclose').onclick = () => this.close(); this.$('act').onclick = () => this.act(); this.$('say').onclick = e => { if (e.target.tagName !== 'BUTTON') this.skip = true; }; },
+  update(dt) {
+    if (this.on) { this.$('act').hidden = true; if (!this.$('say').hidden && this.shown <= this.full.length) { const was = Math.min(this.shown, this.full.length - 1); this.shown = this.skip ? this.full.length : was + dt * 34; this.skip = false; this.$('txt').textContent = this.full.slice(0, this.shown); if (was < this.full.length && this.shown >= this.full.length) { this.shown = this.full.length + 2; this.options(); } } this.tick && this.tick(dt); return; }
+    this.wait = (this.wait || 0) - dt; const P = O.player, S = O.s; let best = null, bd = 9; if (S.playing && !O.cage.on && !O.rite.turnData && this.wait < 0 && !S.end && S.finale === 0) for (const o of this.list) { if (o.if && !o.if()) continue; const d = Math.hypot(o.pos.x - P.x, o.pos.z - P.z); const f = ((o.pos.x - P.x) * O.fwd.x + (o.pos.z - P.z) * O.fwd.z) / (d || 1); if (d < o.r && f > .45 && d < bd) { bd = d; best = o; } }
+    this.near = best; const a = this.$('act'); a.hidden = !best; if (best) { const t = (O.touch ? '' : 'E · ') + best.label(); if (a.textContent !== t) a.textContent = t; }
+  }
+};
+
+</script>
+<script>
+/* LA PLAZA. Fuera también es dentro: bloques con todas las ventanas despiertas,
+   un puesto que gira, un reloj clavado en las 05:59 y Lilupeti esperando el tren. */
+{
+  const { Bag, at, boxG: box, cyl, beam } = O, V3 = THREE.Vector3;
+  const F = { D: '110101101101110', U: '101101101101111', R: '110101110101101', M: '101111111101101', '0': '111101101101111', '5': '111100111001111', '9': '111101111001111', '6': '111100111101111', ':': '000010000010000' };
+  const word = (B, s, x, y, z, k, alb = 2.2) => [...s].forEach((c, i) => [...F[c]].forEach((b, j) => b === '1' && B.add(box, at(x + (s.length / 2 - i - .5) * k * 4 - ((j % 3) - 1) * k, y + (2 - (j / 3 | 0)) * k, z, 0, 0, 0, k * .92, k * .92, .1), 7, alb)));
+  O.plaza = {
+    open: false, lilu: { pos: new V3(3.5, 0, 63), met: false, amp: 0 },
+    init(scene) {
+      const B = new Bag(), R = O.rng(559), bx = (x, y, z, w, h, d, k = 0, al = .6, ry = 0) => B.add(box, at(x, y, z, 0, ry, 0, w, h, d), k, al), G = this.g = new THREE.Group(); scene.add(G); G.visible = false;
+      B.add(new THREE.PlaneGeometry(44, 40, 8, 8), at(0, -.02, 59, -Math.PI / 2), 0, .55);
+      for (const [x, z, w, h, d, ry] of [[-18, 50, 6, 17, 20, 0], [18, 49, 6, 21, 18, 0], [-11, 73, 16, 14, 5, 0], [13, 74, 14, 19, 5, 0]]) { bx(x, h / 2, z, w, h, d, 0, .5, ry); // ventanas despiertas
+        const side = Math.abs(x) > 15, n = side ? d / 2.4 | 0 : w / 2.4 | 0; for (let j = 0; j < h / 2.5 - 1; j++) for (let i = 0; i < n; i++) { const q = R(), u = (i - (n - 1) / 2) * 2.3, Y = 1.8 + j * 2.5, e = q < .55 ? 2.4 : .5; if (q > .9) continue; const m = side ? at(x - Math.sign(x) * (w / 2 + .03), Y, z + u, 0, -Math.sign(x) * Math.PI / 2, 0) : at(x + u, Y, z - d / 2 - .03, 0, Math.PI, 0); B.add(new THREE.PlaneGeometry(1.1, 1.3), m, 7, e); if (q < .3) B.add(box, m.clone().multiply(at(0, .35 - R() * .3, .04, 0, 0, 0, 1.12, .5, .03)), 1, .5); if (q < .1) B.add(new THREE.SphereGeometry(.2, 6, 5), m.clone().multiply(at(.1, -.35, .06)), 6); } }
+      // viaducto
+      for (let x = -20; x <= 20; x += 8) bx(x, 4, 69, 1, 8, 1.4); bx(0, 8.3, 69, 46, .6, 3.4, 0, .5); for (const z of [67.5, 70.5]) bx(0, 9.1, z, 46, .08, .08, 1, .9);
+      // farola y banco
+      B.add(cyl(.07, .1, 6), at(5, 2.6, 60, 0, 0, 0, 1, 5.2, 1), 1, .9); B.add(box, beam(5, 5.2, 60, 3.7, 5.5, 60, .08), 1, .9); B.add(new THREE.SphereGeometry(.28, 7, 5), at(3.6, 5.35, 60), 7, 3); bx(1.2, .5, 61.4, 2.4, .1, .6, 1, .7); bx(1.2, .25, 61.4, 2, .5, .1, 1, .5);
+      // el puesto: abierto de noche, y de día también es de noche
+      bx(-6, .6, 54, 4, 1.2, .3, 1, .8); bx(-6, 1.6, 56.4, 4.4, 3.2, .2, 0, .5); for (const s of [-1, 1]) bx(-6 + s * 2.1, 1.6, 55.2, .2, 3.2, 2.6, 0, .5); B.add(box, at(-6, 3.35, 54.7, .12, 0, 0, 4.9, .14, 4), 1, .8); bx(-6, 1.26, 54, 4.3, .1, .7, 1, 1.1); bx(-6, 2.2, 56.2, 3.4, .5, .05, 7, 2.6); word(B, 'DURUM', -6, 4.1, 53.6, .16, 3);
+      G.add(...B.meshes(O.world.mat(), 9));
+      const D = new Bag(); D.add(new THREE.LatheGeometry([[.05, 0], [.24, .05], [.34, .4], [.46, .8], [.5, 1.05], [.4, 1.2], [.05, 1.25]].map(p => new THREE.Vector2(...p)), 9), at(0, 0, 0), 0, 1.5).add(cyl(.02, .02, 5), at(0, .6, 0, 0, 0, 0, 1, 1.7, 1), 1, 1.2); for (let i = 0; i < 26; i++) { const a = R() * 6.3, y = .1 + R() * .95, r = .3 + y * .2; D.add(box, at(Math.cos(a) * r, y, Math.sin(a) * r, 0, -a, R(), .07, .1, .24), 0, 1.1 + R()); }
+      this.doner = new THREE.Mesh(D.geo(), O.world.mat()); this.doner.position.set(-5.2, 1.35, 55); G.add(this.doner);
+      // reloj: dos juegos de cifras, uno de ellos sin estrenar
+      const C = new Bag(); C.add(box, at(0, 11.4, 69.6, 0, 0, 0, 6.6, 2.6, .5), 6); this.c0 = new Bag(); word(this.c0, '05:59', 0, 11.4, 69.25, .3, 3); this.c1 = new Bag(); word(this.c1, '06:00', 0, 11.4, 69.25, .3, 3); this.c0 = new THREE.Mesh(this.c0.geo(), O.world.mat()); this.c1 = new THREE.Mesh(this.c1.geo(), O.world.mat()); this.c1.visible = false; G.add(new THREE.Mesh(C.geo(), O.world.mat()), this.c0, this.c1);
+      // tren
+      const T = new Bag(); for (let c = 0; c < 3; c++) { T.add(box, at(c * 9, 10, 69, 0, 0, 0, 8.6, 2.6, 2.4), 1, .6); for (let i = 0; i < 6; i++) T.add(new THREE.PlaneGeometry(1, .9), at(c * 9 - 3.3 + i * 1.3, 10.3, 67.78, 0, Math.PI, 0), 7, 2.4); } this.train = new THREE.Mesh(T.geo(), O.world.mat()); this.train.position.x = -80; this.trainT = 99; G.add(this.train);
+      // sol a rodajas, guardado bajo el horizonte
+      const s = new Bag(); for (let i = 0; i < 13; i++) { const y = -11 + i * 1.8, h = .5 + 1.2 * i / 12, w = 2 * Math.sqrt(Math.max(0, 121 - (y + h / 2) ** 2)); s.add(new THREE.PlaneGeometry(w, h), at(0, y, 0, 0, Math.PI, 0), 7, 4); } this.sun = new THREE.Mesh(s.geo(), O.world.mat()); this.sun.position.set(0, -14, 82); G.add(this.sun);
+      this.body(G);
+      O.ui.add({ pos: this.lilu.pos, r: 4.4, label: () => this.lilu.met ? 'hablar con Lilupeti' : 'saludar', use: () => { const k = O.pz.count(), L = O.lines.lilu, l = this.lilu; O.ui.talk(k === 3 ? L.all : l.met ? L.some(k) : L.first, { name: 'Lilupeti' }, null, l.pos); l.met = true; }, if: () => this.lilu.near });
+      O.ui.add({ pos: new V3(-6, 0, 54), r: 3.4, label: () => 'pedir en el puesto', use: () => O.ui.talk(O.lines.puesto, { name: 'El puesto' }, null, { x: -6, z: 54 }) });
+      // dos ratas; la cola es de cuchilla
+      this.rats = [-1, 1].map(k => { const r = new Bag(), f = (g, m, q = 5, a = .5) => r.add(g, m, q, a), ball = new THREE.SphereGeometry(1, 7, 5);
+        f(ball, at(0, .3, 0, .5, 0, 0, .17, .27, .19), 5, k > 0 ? .75 : .3); f(new THREE.ConeGeometry(.12, .34, 6), at(0, .6, .2, 1.45, 0, 0), 5, k > 0 ? .75 : .3); f(ball, at(0, .59, .05, 0, 0, 0, .12, .12, .13), 5, k > 0 ? .75 : .3); f(ball, at(0, .585, .37, 0, 0, 0, .025, .025, .025), 6);
+        for (const s of [-1, 1]) { f(ball, at(s * .11, .73, .02, 0, 0, 0, .085, .09, .02), 5, 1); f(ball, at(s * .06, .63, .17, 0, 0, 0, .02, .022, .015), 7, 3); f(box, at(s * .13, .4, .17, .9, 0, 0, .05, .22, .05), 5, .6); f(box, at(s * .11, .05, .06, 0, 0, 0, .08, .08, .24), 5, .6); }
+        f(box, at(0, .35, .16, -.2, 0, 0, .22, .3, .02), 5, 1.2); let p = [0, .12, -.15]; for (let i = 1; i < 7; i++) { const q = [Math.sin(i * .9) * .05, .12 + i * i * .022, -.15 - i * .13]; f(box, beam(...p, ...q, .035), 1, 1.2); p = q; }
+        f(box, at(p[0], p[1] + .12, p[2] - .22, .55, 0, 0, .014, .24, .6), 1, 3.4); f(box, at(p[0], p[1] + .02, p[2] - .17, .55, 0, 0, .01, .03, .62), 7, 3);
+        const m = new THREE.Mesh(r.geo(), O.world.mat({ uAmp: { value: .8 } })); m.position.set(-5.2 + k * 1.25, 1.31, 55); this.g.add(m); return m; });
+    },
+    /* Lilupeti: usa los mismos huesos que los chicos, a otra escala. Peti es lo alto. Lilu asoma del bolsillo. */
+    body(G) {
+      const B = new Bag(), f = (g, m, k = 5, a = .5, b = 0) => B.add(g, m, k, a, b), ball = new THREE.SphereGeometry(1, 8, 6), tube = (a, b, r) => beam(...a, ...b, r);
+      for (const s of [-1, 1]) { const l = s > 0 ? 1 : 2, a = s > 0 ? 3 : 4; f(box, at(s * .09, .03, .05, 0, s * .2, 0, .1, .06, .26), 5, .25, l); f(box, tube([s * .08, .72, 0], [s * .09, .05, 0], .075), 5, .85, l); f(box, at(s * .09, .1, 0, 0, 0, 0, .1, .04, .1), 5, .3, l);
+        f(box, tube([s * .13, 1.2, 0], [s * .2, .7, .03], .045), 5, .28, a); f(box, tube([s * .2, .7, .03], [s * .17, .16, .1], .038), 5, .28, a); for (let i = -1; i < 2; i++) f(box, tube([s * .17, .17, .1], [s * .17 + i * .035, .05, .13], .014), 5, 1, a); }
+      f(cyl(.12, .15, 7), at(0, .82, 0, 0, 0, 0, 1, .34, .8), 5, .9); f(cyl(.1, .12, 7), at(0, 1.09, 0, 0, 0, 0, 1, .26, .8), 5, .28); // cuerpo y peto
+      f(box, at(0, 1.04, .095, -.06, 0, 0, .19, .2, .02), 5, .95); for (const s of [-1, 1]) { f(box, tube([s * .08, 1.13, .1], [s * .07, 1.24, 0], .025), 5, .95); f(box, tube([s * .07, 1.24, 0], [s * .06, .95, -.12], .025), 5, .95); f(ball, at(s * .08, 1.12, .112, 0, 0, 0, .014, .014, .01), 6); }
+      f(box, at(0, .99, .125, -.06, 0, 0, .13, .1, .03), 5, .7); // bolsillo con inquilina
+      f(ball, at(0, 1.065, .13, 0, 0, 0, .05, .045, .04), 5, 1.2); for (const s of [-1, 1]) { f(ball, at(s * .018, 1.07, .168, 0, 0, 0, .009, .013, .006), 6); f(box, at(s * .035, 1.02, .15, 0, 0, 0, .016, .03, .02), 5, 1.2); f(new THREE.ConeGeometry(1, 1, 5), at(s * .035, 1.115, .125, 0, 0, -s * .3, .012, .06, .01), 5, 1.1); }
+      f(cyl(.025, .035, 6), at(0, 1.29, .01, 0, 0, 0, 1, .18, 1), 5, 1, 0); // cabeza de Peti: luna larga, dos puntos y una raya que no acaba
+      f(ball, at(0, 1.47, .02, .1, 0, 0, .115, .17, .1), 5, 1.1, 5); for (const s of [-1, 1]) f(ball, at(s * .045, 1.5, .112, 0, 0, 0, .017, .02, .014), 6, 0, 5); f(box, at(0, 1.4, .108, .2, 0, 0, .13, .012, .024), 6, 0, 5); f(box, tube([.02, 1.63, 0], [.1, 1.74, -.03], .012), 5, 1, 5); f(ball, at(.1, 1.75, -.03, 0, 0, 0, .022, .022, .022), 7, 3, 5);
+      const m = this.lilu.mesh = new THREE.Mesh(B.geo(), O.world.mat({ uPose: { value: new THREE.Vector4() }, uHead: { value: new THREE.Vector4() } }, null, { KID: 1 })); m.scale.setScalar(2.05); m.position.copy(this.lilu.pos); m.rotation.y = Math.PI; G.add(m); this.lilu.step = 0;
+    },
+    unlock() { if (this.open) return; this.open = true; O.world.door.visible = false; O.life.porton(O.audio.now + .05); O.text.say('SE HA ABIERTO LO DE ATRÁS.', 5, 1); },
+    update(dt) {
+      const S = O.s, P = O.player, L = this.lilu, out = P.z > 38.4, A = O.audio; S.out = O.damp(S.out || 0, out ? 1 : 0, 2.5, dt); this.g.visible = this.open || S.end === 'tacet'; if (O.lim.on) this.g.visible = false; if (!this.g.visible) return;
+      this.doner.rotation.y += dt * 1.1; const T0 = Math.floor(S.t * 12) / 12; this.rats.forEach((r, i) => { const c = Math.sin(T0 * 3.4 + i * 3.14); r.rotation.y = (i ? -1.57 : 1.57) + Math.PI + c * .75; r.position.y = 1.31 + Math.abs(c) * .05; if (c > .97 && !r.hit) { r.hit = 1; if (out) O.voices.cut(A.now, .12, -5.2, 55); } if (c < 0) r.hit = 0; }); this.trainT += dt; this.train.position.x = this.trainT < 13 ? -62 + this.trainT * 9.5 : -80;
+      if (!O.cage.on && !S.end) { const k = 1 - S.out * .72; A.to(A.organBus.gain, .85 * k, .3); A.to(A.kidBus.gain, .62 * k, .3); }
+      // se acerca cuando no miras y se detiene a distancia de conversación
+      const m = L.mesh, d = Math.hypot(P.x - L.pos.x, P.z - L.pos.z), seen = O.kids.seen(L.pos); L.near = d < 4.4 && out; if (S.end !== 'seis' && out && !seen && d > 3.4) { L.pos.x += (P.x - L.pos.x) / d * dt * 2.6; L.pos.z = Math.max(44, L.pos.z + (P.z - L.pos.z) / d * dt * 2.6); L.mv = 1; } else L.mv = 0;
+      L.tick = (L.tick || 0) + dt; if (L.tick > .11) { L.tick = 0; const u = m.material.uniforms; if (L.mv) L.step += .8; const tk = O.ui.on && L.near ? 1 : 0, T = S.t; let a = Math.atan2(P.x - L.pos.x, P.z - L.pos.z) - m.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); m.rotation.y += O.clamp(a, -.25, .25); u.uPose.value.set(L.step, L.mv, tk * .12 * Math.random(), T * 1.1); u.uHead.value.set(O.clamp(a, -.8, .8), .12 + .06 * Math.sin(T * .7), .32 * Math.sin(T * .23), Math.sin(T * .8) * .035); m.position.copy(L.pos); u.uAmp.value = .3 + tk * .25; }
+      if (S.end === 'seis') { this.c0.visible = false; this.c1.visible = true; } if (S.end === 'seis') this.sun.position.y = O.damp(this.sun.position.y, 13, .22, dt);
+    }
+  };
+}
+
+</script>
+<script>
+/* TRES ENCARGOS PARA QUE AMANEZCA. Luz: igualar dos zumbidos. Sello: contestar a
+   la pared en sus huecos. Sueño: ser colchón. */
+O.pz = {
+  luz: false, sello: false, sueno: false, bed: new THREE.Vector3(-12.7, 0, 20), box: new THREE.Vector3(-14.6, 0, 4), wall: new THREE.Vector3(14.6, 0, 4), asked: false,
+  name() { return this.nm || (this.nm = O.lines.names[Math.random() * O.lines.names.length | 0]); },
+  count() { return this.luz + this.sello + this.sueno; },
+  falta() { const f = [this.luz || 'la luz a cincuenta', this.sueno || 'una sábana dormida', this.sello || 'el sello de la pared'].filter(x => x !== true); return 'Falta ' + f.join(' y ') + '.'; },
+  fx(k) { if (k === 'encargo') this.asked = true; if (k === 'tira') { O.cage.bell(3, O.audio.now, .3); O.s.glitch = .4; } const D = { seis: 'seis', girar: 'tira', acostar: 'cama', subir: 'persiana' }[k]; if (D) this.go6 = [1.2, D]; },
+  got(k, t) { this[k] = true; O.voices.slam(O.audio.now, .9); O.s.glitch = .8; O.text.say(t, 5, 1); O.rite.know = Math.min(1, O.rite.know + .1); },
+  init(scene) {
+    const { Bag, at, boxG: box, cyl } = O, B = new Bag(), b = this.bed, bx = (x, y, z, w, h, d, k = 1, a = .8) => B.add(box, at(x, y, z, 0, 0, 0, w, h, d), k, a);
+    for (const s of [-1, 1]) { bx(b.x + s * .62, .45, b.z - 1.1, .07, .9, .07); bx(b.x + s * .62, .65, b.z + 1.1, .07, 1.3, .07); bx(b.x + s * .6, .42, b.z, .06, .08, 2.2); } bx(b.x, .52, b.z, 1.15, .2, 2.1, 0, .9); bx(b.x, .68, b.z + .8, .8, .16, .42, 0, 1.5); for (let i = 0; i < 5; i++) bx(b.x - .46 + i * .23, .95, b.z + 1.1, .03, .6, .03); bx(b.x, 1.28, b.z + 1.1, 1.3, .05, .05);
+    const q = this.box; bx(q.x - .5, 1.6, q.z, .3, 1.5, 1.1, 1, .7); bx(q.x - .33, 1.6, q.z, .04, 1.3, .9, 6); B.add(new THREE.PlaneGeometry(.6, .4), at(q.x - .3, 1.85, q.z, 0, Math.PI / 2, 0), 7, 2.4); for (let i = 0; i < 3; i++) B.add(cyl(.07, .07, 7), at(q.x - .28, 1.35, q.z - .25 + i * .25, 0, 0, Math.PI / 2, 1, .08, 1), 1, 1.4); for (let i = 0; i < 4; i++) B.add(box, at(q.x - .5, 4, q.z - .4 + i * .26, 0, 0, 0, .07, 3.4, .07), 1, .5);
+    const w = this.wall; B.add(new THREE.TorusGeometry(.75, .1, 5, 12), at(w.x + .55, 1.6, w.z, 0, -Math.PI / 2, 0), 1, 1.3); B.add(new THREE.CircleGeometry(.7, 10), at(w.x + .56, 1.6, w.z, 0, -Math.PI / 2, 0), 6); for (let i = 0; i < 9; i++) B.add(box, at(w.x + .5, 1.6, w.z - .6 + i * .15, 0, 0, 0, .03, 1.2 * Math.sin((i + 1) / 10 * 3.14), .03), 1, 1);
+    const M = this.mesh = new THREE.Mesh(B.geo(), O.world.mat()); scene.add(M);
+    O.ui.add({ pos: this.box, r: 2.7, label: () => 'abrir el cuadro eléctrico', use: () => this.openLuz(), if: () => !this.luz }); O.ui.add({ pos: this.wall, r: 2.7, label: () => 'llamar a la pared', use: () => this.openWall(), if: () => !this.sello });
+    for (const k of O.kids.list) O.ui.add({ pos: k.pos, r: 1.9, label: () => k.isPipe ? 'acercar la oreja' : 'hablar con ' + (k.i === 7 ? 'quien fuiste' : O.lines.kids[k.i].name.split(' ')[0]), use: () => { k.look = 'you'; const L = k.isPipe ? O.lines.pipe[k.i % 3] : O.lines.kids[k.i]; O.ui.talk(L, L, O.throats[k.i], k.pos); O.ui.end = () => { k.look = 'organ'; }; }, if: () => !O.rite.singer || O.rite.singer.who !== k });
+    O.lines.vLilu = { crush: 10, up: 2, gain: .7 }; O.lines.vR1 = { crush: 8, up: 1.7, gain: .8 }; O.lines.vR2 = { crush: 8, up: 1.35, phone: 1, gain: .9 }; O.lines.vPeti = { oct: .5, breath: .35, dbl: .5, gain: 1, size: .72 };
+  },
+  panel(title, help, html) { const $ = O.ui.$; O.ui.open(); $('say').hidden = true; $('panel').hidden = false; $('ptitle').textContent = title; $('phelp').textContent = help; $('pbody').innerHTML = html; },
+  leave(f) { const U = O.ui; U.end = () => { U.tick = U.pkey = null; f && f(); }; },
+  /* LUZ. La figura gira tan deprisa como la diferencia entre tu dial y la red. */
+  openLuz() {
+    this.panel('El cuadro', 'Mueve el dial hasta que la figura se quede quieta y el zumbido deje de latir.', '<canvas id="lis" width="150" height="150"></canvas><input id="dial" type="range" min="46.5" max="53.5" step="0.02" value="' + (Math.random() < .5 ? 47.3 : 52.6) + '" aria-label="Dial">');
+    const A = O.audio, c = A.ctx, { G } = O.synth, g = G(c, .0, A.master), o = [100, 100].map((f, i) => { const x = c.createOscillator(); x.type = i ? 'triangle' : 'sine'; x.frequency.value = f; x.connect(G(c, .5, g)); x.start(); return x; }), dial = document.getElementById('dial'), x = document.getElementById('lis').getContext('2d'); A.to(g.gain, .34, .1); let ph = 0, ok = 0; dial.focus();
+    this.leave(() => { A.to(g.gain, 0, .05); o.forEach(q => q.stop(c.currentTime + .4)); });
+    O.ui.pkey = k => { if (k === 'KeyA' || k === 'KeyD') { dial.value = +dial.value + (k === 'KeyD' ? .06 : -.06); } if (k === 'KeyE') O.ui.close(); };
+    O.ui.tick = dt => { const f = +dial.value, d = f - 50; A.to(o[1].frequency, 2 * f, .03); ph += d * dt * 5; ok = Math.abs(d) < .07 ? ok + dt : 0; x.fillStyle = '#050505'; x.fillRect(0, 0, 150, 150); x.fillStyle = '#eceee9'; for (let i = 0; i < 700; i++) { const a = i / 700 * 6.2832; x.fillRect(75 + 64 * Math.sin(2 * a + ph) | 0, 75 + 64 * Math.sin(3 * a) | 0, 2, 2); } if (ok > 1.1) { O.ui.close(); this.got('luz', 'CINCUENTA JUSTOS. YA NO DUELE.'); } };
+  },
+  /* SELLO. Ocho pasos; ella golpea en unos, tú solo en los otros. Dos vueltas limpias. */
+  openWall() {
+    this.panel('La pared', 'Escucha la vuelta. Golpea solo donde ella se calla.', '<div id="steps">' + '<i></i>'.repeat(8) + '</div><button id="hit">golpear</button><p id="res"></p>');
+    const A = O.audio, st = .34, pat = ['11011010', '10110110', '11010110'][Math.random() * 3 | 0], el = [...document.getElementById('steps').children], res = document.getElementById('res'); let t0 = A.now + .5, next = 0, hits = new Set(), clean = 0, bar = 0; const need = [...pat].map((c, i) => c === '0' ? i : -1).filter(i => i >= 0);
+    const hit = () => { const q = Math.round((A.now - t0) / st - .12), i = ((q % 8) + 8) % 8; if (q < 0) return; hits.add(i); O.cage.bell(pat[i] === '0' ? 2 : 5, A.now, pat[i] === '0' ? .3 : .12); el[i].classList.add(pat[i] === '0' ? 'ok' : 'no'); if (navigator.vibrate) navigator.vibrate(20); };
+    const b = document.getElementById('hit'); b.onpointerdown = e => { e.preventDefault(); hit(); }; b.focus(); this.muted = true; this.leave(() => { this.muted = false; }); O.ui.pkey = k => { if (k === 'Space' || k === 'Enter') hit(); else if (k === 'KeyE') O.ui.close(); };
+    O.ui.tick = () => { while (t0 + next * st < A.now + .15) { const i = next % 8, t = t0 + next * st; if (pat[i] === '1') { const c = A.ctx, { G } = O.synth, o = c.createOscillator(), e = G(c, 0, A.master); e.connect(G(c, .3, A.verb)); o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(46, t + .1); e.gain.setValueAtTime(.8, t); e.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(e); o.start(t); o.stop(t + .32); } next++; }
+      const q = Math.floor((A.now - t0) / st); if (q < 0) return; el.forEach((e, i) => e.classList.toggle('at', i === q % 8)); const bb = Math.floor(((A.now - t0) / st - .62) / 8); if (bb > bar) { bar = bb; const good = need.every(i => hits.has(i)) && hits.size === need.length; clean = good ? clean + 1 : 0; res.textContent = good ? (clean === 1 ? 'Otra vez igual.' : '') : hits.size ? 'No. Escúchala otra vez.' : ''; hits = new Set(); el.forEach(e => e.classList.remove('ok', 'no')); if (clean >= 2) { O.ui.close(); this.got('sello', 'LA PARED TE HA SELLADO LA MUÑECA.'); } } };
+  },
+  /* SUEÑO */
+  sleep(dt) {
+    if (this.sueno) return; const P = O.player, S = O.s, b = this.bed, d = Math.hypot(P.x - b.x, P.z - b.z); this.atBed = d < 3; if (!this.atBed || O.cage.on) { this.cand = null; return; }
+    if (S.still < .35) return; const L = O.sheets.list; if (!this.cand || this.cand.used) this.cand = L.filter(s => !s.used && !s.high).sort((a, c) => a.m.position.distanceTo(b) - c.m.position.distanceTo(b))[0] || L.find(s => !s.used); const s = this.cand; if (!s) return;
+    const p = s.m.position, dx = b.x - p.x, dz = b.z - p.z, l = Math.hypot(dx, dz) || 1, k = Math.min(1, dt * 2.3 / l); p.x += dx * k; p.z += dz * k; p.y += (1.9 - p.y) * dt * .8; s.v.set(0, 0, 0); if (l < .25 && p.y < 2.6) { s.used = true; s.u.uBed.value = .68; s.m.rotation.set(0, 0, 0); if (s.g) { O.audio.to(s.g.gain, 0, 1.5); O.audio.to(s.r.gain, 0, 1.5); } this.got('sueno', 'SE HA DORMIDO. NO RESPIRES.'); }
+  },
+  update(dt) { this.sleep(dt); if (this.go6) { this.go6[0] -= dt; if (this.go6[0] <= 0) { const k = this.go6[1]; this.go6 = null; O.ui.on && O.ui.close(); O.fin.start(k); if (k === 'seis') { O.rite.dayT = .42; O.rite.bird = 1; } } } }
+};
+
+</script>
+<script>
+/* EL AIRE QUE NO SUENA. Un órgano es sobre todo aire callado, y ese aire ha hecho
+   pasillos. Cada corredor es un tubo por dentro y tiene su nota. Del techo cae una;
+   si sales por el corredor que la repite, avanzas. Si no, vuelves a la misma sala. */
+O.lim = {
+  on: false, X: 300, idx: 0, need: 4, door: new THREE.Vector3(14.6, 0, 28),
+  init() {
+    const { Bag, at, boxG: box, cyl } = O, sc = this.scene = new THREE.Scene(), X = this.X, H = 2.9; this.rooms = [];
+    const shell = (B, kw, kf) => { const w = (x, z, sx, sz, y = H / 2, h = H) => B.add(box, at(X + x, y, z, 0, 0, 0, sx, h, sz), kw, .8), f = (x, z, sx, sz) => { B.add(new THREE.PlaneGeometry(sx, sz, 2, 2), at(X + x, 0, z, -Math.PI / 2), kf, .7); B.add(new THREE.PlaneGeometry(sx, sz, 2, 2), at(X + x, H, z, Math.PI / 2), 13, .8); }, lamp = (x, z, a) => B.add(box, at(X + x, H - .02, z, 0, a, 0, .32, .05, 1.5), 7, 2.6);
+      f(0, 0, 10, 10); for (const [dx, dz] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) { const c = 9, a = dx ? Math.PI / 2 : 0; f(dx * c, dz * c, dx ? 8 : 2.2, dx ? 2.2 : 8); for (const s of [-1, 1]) { if (dx) { w(dx * 5.1, s * 3.05, .2, 3.9); w(dx * c, s * 1.2, 8, .2); } else { w(s * 3.05, dz * 5.1, 3.9, .2); w(s * 1.2, dz * c, .2, 8); } } w(dx * 5.1, dz * 5.1, dx ? .2 : 2.2, dx ? 2.2 : .2, 2.6, .6); if (dz === 1) w(0, 13, 2.4, .2); lamp(dx * 7, dz * 7, a); lamp(dx * 11, dz * 11, a); }
+      for (const x of [-2.6, 2.6]) for (const z of [-2.4, 2.4]) lamp(x, z, 0); };
+    const mk = (kw, kf, extra) => { const B = new Bag(); shell(B, kw, kf); extra(B, (g, x, y, z, k, a, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => B.add(g, at(X + x, y, z, rx, ry, rz, sx, sy, sz), k, a)); const m = new THREE.Mesh(B.geo(), O.world.mat()); m.visible = false; sc.add(m); this.rooms.push(m); }, R = O.rng(31);
+    mk(10, 12, (B, p) => { for (const [x, z] of [[-3.4, -3.4], [3.4, -3.4], [3.4, 3.2]]) { p(box, x, .74, z, 1, .7, 0, 0, 0, 1.6, .06, .8); for (const s of [-1, 1]) p(box, x + s * .7, .37, z, 1, .5, 0, 0, 0, .06, .74, .7); p(box, x, 1.05, z, 1, .3, 0, .3, 0, .5, .42, .08); p(new THREE.PlaneGeometry(.42, .34), x + .02, 1.05, z + .05, 7, 1.4, 0, .3); } p(box, -4.2, .45, 3.6, 1, .6, 0, 0, 0, .6, .1, .6); p(box, -4.2, .8, 3.88, 1, .6, 0, 0, 0, .6, .7, .06); });
+    mk(11, 11, (B, p) => { p(new THREE.PlaneGeometry(6, 6), 0, .03, 0, 14, 1, -Math.PI / 2); for (const s of [-1, 1]) { p(box, s * 3.1, .12, 0, 11, 1, 0, 0, 0, .25, .24, 6.4); p(box, 0, .12, s * 3.1, 11, 1, 0, 0, 0, 6.4, .24, .25); } for (const s of [-1, 1]) for (const t of [-1, 1]) p(cyl(.32, .32, 9), s * 3.8, 1.45, t * 3.8, 11, 1, 0, 0, 0, 1, 2.9, 1); });
+    mk(10, 12, (B, p) => { for (const s of [-1, 1]) for (const z of [-3, 3]) { p(box, s * 4.95, 1.05, z, 1, .45, 0, 0, 0, .1, 2.1, .95); p(new THREE.SphereGeometry(.05, 6, 5), s * 4.85, 1, z + .35, 1, 1.6); p(box, s * 4.88, .02, z, 7, 1.6, 0, 0, 0, .06, .03, .9); } p(box, 0, .22, 3.6, 0, 1.1, 0, .4, 0, .5, .44, .5); for (let i = 0; i < 3; i++) p(new THREE.SphereGeometry(.12, 7, 5), -.1 + i * .1, .5, 3.6, 5, 1.2); });
+    mk(10, 12, (B, p) => { p(box, 3.2, .32, 2.6, 0, 1, 0, 0, 0, 1.5, .44, 2.6); p(box, 3.2, .6, 3.5, 0, 1.6, 0, 0, 0, 1, .16, .5); p(box, 3.2, .57, 2.1, 0, 1.3, .03, 0, .02, 1.55, .08, 1.7); p(box, -3.6, .7, -3.6, 1, .5, 0, .5, 0, 1.6, .06, .8); p(box, -3.6, 1.1, -3.7, 1, .3, 0, .5, 0, .8, .6, .07); p(new THREE.PlaneGeometry(.72, .52), -3.57, 1.1, -3.65, 7, 2.2, 0, .5); for (let i = 0; i < 16; i++) p(box, (R() - .5) * 8, .06, (R() - .5) * 8, 1, .5 + R(), R(), R() * 3, 0, .1, .2, .1); p(box, -4.93, 1.5, 3, 7, 3, 0, 0, 0, .04, 1.5, 1.9); for (let i = 0; i < 13; i++) p(box, -4.88, .82 + i * .115, 3, 1, .8, 0, 0, .35, .05, .085, 1.95); });
+    O.ui.add({ pos: this.door, r: 2.4, label: () => 'abrir la puerta de la limpieza', use: () => this.enter(), if: () => !this.on });
+    const V = (x, z) => new THREE.Vector3(X + x, 0, z); O.ui.add({ pos: V(3.2, 2.2), r: 2.4, label: () => 'mirar la cama', use: () => O.ui.talk(O.lines.cama, O.lines.cama, null, { x: X, z: 0 }), if: () => this.on && this.v === 3 }); O.ui.add({ pos: V(-4.7, 3), r: 2.2, label: () => 'tocar la persiana', use: () => O.ui.talk(O.lines.persiana, O.lines.persiana, null, { x: X, z: 0 }), if: () => this.on && this.v === 3 });
+    // la puerta, en la iglesia
+    const D = new Bag(), q = this.door; D.add(new THREE.PlaneGeometry(1.05, 2.1), at(q.x + .5, 1.05, q.z, 0, -Math.PI / 2, 0), 7, 2.8); for (const s of [-1, 1]) D.add(box, at(q.x + .48, 1.05, q.z + s * .58, 0, 0, 0, .12, 2.2, .1), 1, 1); D.add(box, at(q.x + .48, 2.18, q.z, 0, 0, 0, .12, .1, 1.26), 1, 1); D.add(box, at(q.x + .3, .35, q.z - 1.1, 0, .3, 0, .4, .5, .4), 1, .9); D.add(box, at(q.x + .3, 1, q.z - 1.1, .15, 0, .1, .04, 1.4, .04), 1, 1); O.world.scene.add(new THREE.Mesh(D.geo(), O.world.mat()));
+  },
+  enter() {
+    const P = O.player, A = O.audio, c = A.ctx, { G, osc } = O.synth; this.back = [P.x, P.z, P.yaw]; this.on = true; this.idx = 0; this.v = 0; P.x = this.X; P.z = 8; P.yaw = 0; O.s.glitch = 1; O.voices.slam(A.now, .5); this.song = [...(O.rite.phrase || [])].map(n => n.n); while (this.song.length < this.need) this.song.push(6 + Math.random() * 18 | 0);
+    if (!this.ex) { this.ex = [[0, -9], [-9, 0], [9, 0]].map(([x, z]) => { const p = A.panner(this.X + x, 1.5, z, 2.2, 1.5), g = G(c, 0, p); p.connect(A.master); p.connect(G(c, .25, A.verb)); return { g, o: [['flauta', 1, .8], ['principal', 1, .3]].map(([w, r, v]) => osc(c, w, 100, G(c, v, g), c.currentTime)) }; }); this.tubeG = G(c, 0, A.master); osc(c, 'red', 100, this.tubeG, c.currentTime); osc(c, 'red', 100.4, G(c, .7, this.tubeG), c.currentTime); }
+    A.to(this.tubeG.gain, .02, .5); this.set();
+  },
+  set() { // sala nueva: tres notas, una buena
+    const last = this.idx >= this.need; this.v = last ? 3 : this.idx % 3; this.rooms.forEach((m, i) => m.visible = i === this.v); this.ok = Math.random() * 3 | 0; const n = this.song[this.idx % this.song.length]; this.n = n; const used = [n];
+    this.ex.forEach((e, i) => { let k = n; if (i !== this.ok) { do k = 6 + Math.random() * 22 | 0; while (used.some(u => Math.abs(O.tune.p(u) - O.tune.p(k)) < .16)); used.push(k); } e.o.forEach(o => O.audio.to(o.frequency, 25 * k, .02)); O.audio.to(e.g.gain, last ? 0 : .17, .3); }); this.call = .8;
+  },
+  leave(home = true) { const A = O.audio; this.on = false; this.ex.forEach(e => A.to(e.g.gain, 0, .1)); A.to(this.tubeG.gain, 0, .2); O.s.glitch = 1; if (home) { [O.player.x, O.player.z, O.player.yaw] = this.back; O.player.yaw += Math.PI; O.player.x -= 1.2; } },
+  // cuerpo dentro de la cruz de pasillos
+  inside(x, z) { const m = .32; return (Math.abs(x) < 5 - m && Math.abs(z) < 5 - m) || (Math.abs(x) < 1.1 - m && z > -13.5 && z < 12.6) || (Math.abs(z) < 1.1 - m && Math.abs(x) < 13.5); },
+  clamp(P, ox, oz) {
+    let x = P.x - this.X, z = P.z; ox -= this.X; if (!this.inside(x, z)) { if (this.inside(x, oz)) z = oz; else if (this.inside(ox, z)) x = ox; else { x = ox; z = oz; } } P.x = x + this.X; P.z = z;
+    const e = z < -12 ? 0 : x < -12 ? 1 : x > 12 ? 2 : -1; if (e < 0) return; if (this.v === 3) { this.leave(); return; }
+    P.yaw += e === 1 ? -Math.PI / 2 : e === 2 ? Math.PI / 2 : 0; P.x = this.X; P.z = 11.6; const good = e === this.ok; O.voices.slam(O.audio.now, good ? .35 : .12); O.s.glitch = good ? .5 : .2; if (good) this.idx++; this.miss = !good; this.set();
+  },
+  update(dt) { if (!this.on || O.ui.on) return; this.call -= dt; if (this.call < 0 && this.v !== 3) { this.call = 5.5; O.voices.pipe({ d: 1.5, f: 25 * this.n, v: .4 }, O.audio.now + .05, this.X, 3, { gain: .5, z: O.player.z - 1 }); } }
+};
+
+</script>
+<script>
+/* SIETE FINALES. Se guardan los que has visto. */
+O.fin = {
+  all: { tubo: ['El tubo que faltaba', 'Repetiste bien. Ahora piensas tú y ellos te dan la razón.'], eco: ['¿Así?', 'Repetiste mal. El órgano aprendió a equivocarse y ya no quiere otra cosa.'], tacet: ['Tacet', 'No cantaste. La nota más larga era la tuya.'],
+    seis: ['Las seis', 'La noche facturó. Ha abierto la panadería. Dagmara va la primera.'], tira: ['Una con todo', 'Sigues girando. Los viernes suenas en sol.'], cama: ['Hikikomorante', 'Cinco minutos. Van 1.204 días. Tu madre ha dejado croquetas.'], persiana: ['La persiana', ''] },
+  seen() { return O.save.get().ends || {}; }, count() { return Object.keys(this.seen()).filter(k => this.all[k]).length; },
+  save(k) { O.save.set({ ends: { ...this.seen(), [k]: 1 } }); },
+  start(k) { this.save(k); O.s.end = k; O.rite.gen = null; O.rite.turnData = null; O.text.glyph = null; O.s.rollT = 0; this.k = k; this.t = 0; O.canon.bend(.5); },
+  card(k) {
+    const [a, b] = this.all[k], $ = id => document.getElementById(id), d = new Date(), h = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); $('fin').hidden = false; $('fnum').textContent = `Final ${Object.keys(this.all).indexOf(k) + 1} de 7`; $('fname').textContent = a;
+    $('ftxt').textContent = (k === 'persiana' ? `Son las ${h}, de las de verdad. Fuera hay gente y el pan existe. Puedes cerrar esto y salir un rato.` : b) + (O.pz.nm ? ` Adiós, ${O.pz.nm}.` : ''); $('fall').innerHTML = Object.keys(this.all).map(x => `<li class="${this.seen()[x] ? 'ok' : ''}">${this.seen()[x] ? this.all[x][0] : '· · ·'}</li>`).join(''); document.exitPointerLock && document.exitPointerLock(); O.input.had = false;
+  },
+  update(dt) {
+    if (!this.k) return; const S = O.s, P = O.player, A = O.audio; this.t += dt; const t = this.t, at = (x, f) => { if (t >= x && t - dt < x) f(); };
+    if (this.k === 'tira') { P.x = -5.2; P.z = 55; P.yaw += dt * (1 + t * .25); P.pitch = .02; if (Math.floor(t / .7) !== Math.floor((t - dt) / .7) && t < 9) { S.glitch = 1; O.cage.bell(1 + (t / .7 | 0) % 5, A.now, .3); O.voices.cut(A.now); } at(8, () => { O.rite.whiteT = 1; }); at(11, () => this.card('tira')); }
+    if (this.k === 'cama') { P.x = O.lim.X + 3.2; P.z = 2.6; P.pitch = O.damp(P.pitch, 1.3, 1, dt); S.dark = O.smooth(3, 9, t); at(3, () => O.text.say('SOLO CINCO MINUTOS.', 5, 1)); at(10, () => this.card('cama')); }
+    if (this.k === 'persiana') { O.rite.whiteT = O.smooth(1, 6, t); O.rite.bird = 1; at(7, () => this.card('persiana')); }
+    if (this.k === 'seis') { at(1.5, () => O.text.say('06:00', 6, 1)); at(4, () => { O.plaza.trainT = 0; O.life.tren(A.now); }); at(20, () => this.card('seis')); }
+  }
+};
+
+</script>
+<script>
 /* PENSAMIENTO ESCRITO. Se traduce solo en la medida en que has aprendido a
    repetir; lo que no entiendes queda en katakana. Quedarse quieto descifra. */
 O.text = {
@@ -1312,22 +1597,22 @@ O.player = { x: 0, z: 33.5, yaw: 0, pitch: .06, vx: 0, vz: 0, bob: 0, step: 0 };
 O.input = {
   k: {}, stick: { x: 0, y: 0 }, mouth: false, turnQ: 0, idle: 0, look(dx, dy) {
     const s = O.opt.sens * (O.touch ? .0042 : .0021); if (O.cage.on) { this.drag = (this.drag || 0) + dx; if (Math.abs(this.drag) > 46) { this.turnQ = Math.sign(this.drag); this.drag = 0; } return; }
-    const P = O.player; P.yaw -= dx * s; P.pitch = O.clamp(P.pitch - dy * s, -1.35, 1.4); this.idle = 0; this.moved = (this.moved || 0) + Math.abs(dx) + Math.abs(dy);
+    const P = O.player; P.yaw -= dx * s; P.pitch = O.clamp(P.pitch - dy * s * (O.opt.inv ? -1 : 1), -1.35, 1.4); this.idle = 0; this.moved = (this.moved || 0) + Math.abs(dx) + Math.abs(dy);
   },
   turn() { const t = this.turnQ; this.turnQ = 0; return t; },
   move() { const k = this.k, g = this.pad || { x: 0, y: 0 }; return { x: O.clamp((k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + this.stick.x + g.x, -1, 1), y: O.clamp((k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) - this.stick.y + g.y, -1, 1) }; },
   init(cv) {
     const $ = id => document.getElementById(id), mb = $('mouth'), st = $('stick'), kn = $('knob'); let L = null, R = null, M = null;
     const setM = v => { this.mouth = v; mb.classList.toggle('on', v); };
-    addEventListener('keydown', e => { if (!O.s.playing) return; if (e.code === 'Escape' || e.code === 'KeyP') { O.menu.toggle(); return; } if (O.menu.open) return; if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault(); if (!e.repeat) { this.k[e.code] = true; if (e.code === 'Space') setM(true); else if (/^(Key[^WASD]|Digit)/.test(e.code)) O.poke.key(e.code); } });
+    addEventListener('keydown', e => { if (!O.s.playing) return; if (!O.ui.on && (e.code === 'Escape' || e.code === 'KeyP')) { O.menu.toggle(); return; } if (O.menu.open) return; if (O.ui.on) { if (!(e.target.type === 'range' && e.code.startsWith('Arrow'))) { e.preventDefault(); if (!e.repeat || /Key[AD]/.test(e.code)) O.ui.key(e.code); } return; } if (e.code === 'KeyE') { O.ui.act(); return; } if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault(); if (!e.repeat) { this.k[e.code] = true; if (e.code === 'Space') setM(true); else if (/^(Key[^WASD]|Digit)/.test(e.code)) O.poke.key(e.code); } });
     addEventListener('keyup', e => { this.k[e.code] = false; if (e.code === 'Space') setM(false); }); addEventListener('blur', () => { this.k = {}; setM(false); });
     // ratón
-    cv.addEventListener('mousedown', e => { if (O.touch || !O.s.playing || O.menu.open) return; if (document.pointerLockElement) setM(true); else { this.free = [e.clientX, e.clientY]; if (e.button === 2) setM(true); this.lock(cv); } });
+    cv.addEventListener('mousedown', e => { if (O.touch || !O.s.playing || O.menu.open || O.ui.on) return; if (document.pointerLockElement) setM(true); else { this.free = [e.clientX, e.clientY]; if (e.button === 2) setM(true); this.lock(cv); } });
     addEventListener('mouseup', () => { setM(false); this.free = null; }); addEventListener('contextmenu', e => e.preventDefault());
-    addEventListener('mousemove', e => { if (O.touch || O.menu.open) return; if (document.pointerLockElement) this.look(e.movementX, e.movementY); else if (this.free) this.look(e.movementX, e.movementY); });
+    addEventListener('mousemove', e => { if (O.touch || O.menu.open || O.ui.on) return; if (document.pointerLockElement) this.look(e.movementX, e.movementY); else if (this.free) this.look(e.movementX, e.movementY); });
     document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) { this.had = true; this.free = null; } else if (this.had && O.s.playing && !O.menu.open) O.menu.toggle(true); });
     // táctil: izquierda anda, derecha mira, la boca canta y mira a la vez
-    const down = (e, mouth) => { if (e.pointerType !== 'touch' || !O.s.playing || O.menu.open) return; e.preventDefault(); if (!mouth && O.poke.touch(e.clientX / innerWidth, e.clientY / innerHeight)) return;
+    const down = (e, mouth) => { if (e.pointerType !== 'touch' || !O.s.playing || O.menu.open || O.ui.on) return; e.preventDefault(); if (!mouth && O.poke.touch(e.clientX / innerWidth, e.clientY / innerHeight)) return;
       if (mouth) { M = { id: e.pointerId, x: e.clientX, y: e.clientY }; setM(true); mb.setPointerCapture(e.pointerId); } else if (e.clientX < innerWidth * .45 && !L) { L = { id: e.pointerId, x: e.clientX, y: e.clientY }; st.style.cssText = `display:block;left:${e.clientX}px;top:${e.clientY}px`; kn.style.transform = ''; } else if (!R) R = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
     cv.addEventListener('pointerdown', e => down(e, false)); mb.addEventListener('pointerdown', e => down(e, true));
     addEventListener('pointermove', e => { if (L && e.pointerId === L.id) { let dx = e.clientX - L.x, dy = e.clientY - L.y; const l = Math.hypot(dx, dy), m = 46; if (l > m) { dx *= m / l; dy *= m / l; } this.stick.x = dx / m; this.stick.y = dy / m; kn.style.transform = `translate(${dx}px,${dy}px)`; } else for (const q of [R, M]) if (q && e.pointerId === q.id) { this.look(e.clientX - q.x, e.clientY - q.y); q.x = e.clientX; q.y = e.clientY; } });
@@ -1338,24 +1623,25 @@ O.input = {
     let g; try { g = [...(navigator.getGamepads() || [])].find(Boolean); } catch (e) {} if (!g) return; const z = v => Math.abs(v) < .16 ? 0 : v;
     this.pad = { x: z(g.axes[0] || 0), y: -z(g.axes[1] || 0) }; const lx = z(g.axes[2] || 0), ly = z(g.axes[3] || 0); if (!O.cage.on && (lx || ly)) { O.player.yaw -= lx * dt * 2.2 * O.opt.sens; O.player.pitch = O.clamp(O.player.pitch - ly * dt * 1.6 * O.opt.sens, -1.35, 1.4); this.idle = 0; }
     const m = [0, 6, 7].some(b => g.buttons[b] && g.buttons[b].pressed); if (m !== this.pm) { this.pm = m; this.mouth = m; } const s = g.buttons[9] && g.buttons[9].pressed; if (s && !this.ps) O.menu.toggle(); this.ps = s;
-    [2, 3, 4, 5].forEach(b => { const p = g.buttons[b] && g.buttons[b].pressed; this['b' + b] !== p && p && O.poke.key('Key' + 'QEZXRT'[b]); this['b' + b] = p; });
+    [2, 3, 4, 5].forEach(b => { const p = g.buttons[b] && g.buttons[b].pressed; this['b' + b] !== p && p && (b === 3 ? (O.ui.on ? O.ui.key('KeyE') : O.ui.act()) : O.poke.key('Key' + 'QEZXRT'[b])); this['b' + b] = p; });
   },
   update(dt) {
-    this.gamepad(dt); const P = O.player, S = O.s, m = O.cage.on || S.end === 'tubo' ? { x: 0, y: 0 } : this.move(), sp = 3.1, sn = Math.sin(P.yaw), cs = Math.cos(P.yaw);
-    P.vx = O.damp(P.vx, (-sn * m.y + cs * m.x) * sp, 7, dt); P.vz = O.damp(P.vz, (-cs * m.y - sn * m.x) * sp, 7, dt); const v = Math.hypot(P.vx, P.vz); P.x += P.vx * dt; P.z += P.vz * dt;
+    this.gamepad(dt); const P = O.player, S = O.s, m = O.cage.on || O.ui.on || S.end === 'tubo' || (S.end && O.fin.k && S.end !== 'seis') ? { x: 0, y: 0 } : this.move(), sp = 3.1, sn = Math.sin(P.yaw), cs = Math.cos(P.yaw);
+    P.vx = O.damp(P.vx, (-sn * m.y + cs * m.x) * sp, 7, dt); P.vz = O.damp(P.vz, (-cs * m.y - sn * m.x) * sp, 7, dt); const v = Math.hypot(P.vx, P.vz); const ox = P.x, oz = P.z; P.x += P.vx * dt; P.z += P.vz * dt;
+    if (O.lim.on) { if (!O.fin.k) O.lim.clamp(P, ox, oz); } else {
     // cuerpo contra hormigón
-    P.x = O.clamp(P.x, -13.2, 13.2); P.z = O.clamp(P.z, S.organZ + (S.finale > .6 && Math.abs(P.x) < 1.4 ? .4 : 3.6), S.end === 'tacet' ? 44 : 37.2);
+    const out = P.z > 40.2; P.x = O.clamp(P.x, -13.2, 13.2); if (P.z > 36.9 && P.z < 40.2 && Math.abs(P.x) > 1.25) { if (oz <= 37 || oz >= 40.1) P.z = oz; else P.x = Math.sign(P.x) * 1.25; } if (O.plaza.open) for (const [cx, cz, r] of [[-6, 55, 2.9], [5, 60, .4]]) { const dx = P.x - cx, dz = P.z - cz, d = Math.hypot(dx, dz) || 1; if (d < r) { P.x = cx + dx / d * r; P.z = cz + dz / d * r; } } P.z = O.clamp(P.z, S.organZ + (S.finale > .6 && Math.abs(P.x) < 1.4 ? .4 : 3.6), S.end === 'tacet' ? 44 : O.plaza.open ? 65 : 36.8);
     for (let z = -44; z <= 36; z += 8) for (const s of [-10, 10]) { const dx = P.x - s, dz = P.z - z, d = Math.hypot(dx, dz); if (d < 1.75) { P.x = s + dx / d * 1.75; P.z = z + dz / d * 1.75; } }
-    O.kids.list.forEach(k => { const dx = P.x - k.pos.x, dz = P.z - k.pos.z, d = Math.hypot(dx, dz) || 1; if (d < .62) { P.x = k.pos.x + dx / d * .62; P.z = k.pos.z + dz / d * .62; } });
+    O.kids.list.forEach(k => { const dx = P.x - k.pos.x, dz = P.z - k.pos.z, d = Math.hypot(dx, dz) || 1; if (d < .62) { P.x = k.pos.x + dx / d * .62; P.z = k.pos.z + dz / d * .62; } }); }
     P.step += v * dt; if (P.step > 1.45) { P.step = 0; O.audio.ready && O.voices.step(); } P.bob += v * dt * 2.17;
     this.idle += dt; if (v > .25 || S.singing || O.cage.on || !S.playing) this.idle = 0; S.still = O.damp(S.still, this.idle > 2.2 ? 1 : 0, this.idle > 2.2 ? .38 : 5, dt);
-    S.wall = O.smooth(7.5, 12.5, Math.abs(P.x)) * (O.cage.on ? 0 : 1);
+    S.wall = O.lim.on ? .1 : P.z > 38.4 ? .3 : O.smooth(7.5, 12.5, Math.abs(P.x)) * (O.cage.on || O.pz.muted ? 0 : 1);
     const c = O.cam; if (S.end === 'tubo') c.position.set(0, 10.8, S.organZ + 3); else c.position.set(P.x, 1.6 + Math.sin(P.bob * 2) * .035 + Math.sin(S.t * .9) * .012, P.z);
     c.rotation.set(P.pitch, P.yaw, Math.sin(P.bob) * .006 + (S.roll || 0), 'YXZ'); O.fwd.set(0, 0, -1).applyEuler(c.rotation);
     // la mirada cae sobre un tubo: altura -> parcial, lado -> vocal
     const f = O.fwd; let y, x; if (S.end !== 'tubo' && f.z < -.12) { const t = (S.organZ + 1 - c.position.z) / f.z; y = c.position.y + f.y * t; x = c.position.x + f.x * t; } else { y = O.organ.y((P.pitch + .25) / 1.1); x = Math.sin(P.yaw * 2) * 9; }
     let p = O.organ.p(y); if (S.flip) p = 1 - p; S.gx = x; S.gy = O.organ.y(p); S.singP = p; S.singN = O.tune.magnet(p); S.singV = O.clamp(x / 18 + .5);
-    S.singing = this.mouth && S.playing && !O.menu.open; S.singAmp = O.damp(S.singAmp, S.singing ? 1 : 0, S.singing ? 9 : 6, dt);
+    S.singing = this.mouth && S.playing && !O.menu.open && !O.ui.on && !O.fin.k; S.singAmp = O.damp(S.singAmp, S.singing ? 1 : 0, S.singing ? 9 : 6, dt);
     const to = S.organZ - c.position.z, h = Math.hypot(f.x, f.z) || 1, dot = (f.x * -c.position.x + f.z * to) / (h * Math.hypot(c.position.x, to)); S.facing = O.damp(S.facing, S.end === 'tubo' ? 1 : O.smooth(-.25, .1, dot), 5, dt);
   }
 };
@@ -1381,6 +1667,8 @@ O.guide = {
       const F = C.near; this.say(`Cruza la pared que late · ${C.idx} de ${C.goal.length}`, 'Aquí las paredes se atraviesan. ' + (O.touch ? 'Pulgar izquierdo: avanzar y girar.' : 'W y S avanzan, A y D giran.'));
       if (F) { const a = Math.atan2(F.side, F.fw), m = this.el.mark; m.hidden = false; const x = Math.sin(a), y = Math.cos(a); m.style.transform = `translate(${innerWidth / 2 + x * Math.min(innerWidth * .38, 200)}px,${innerHeight * .5 - y * 70}px)`; m.classList.add('out'); m.style.setProperty('--a', Math.atan2(-y, x) + 'rad'); this.el.ring.textContent = ''; } else this.point(null); return;
     }
+    if (O.ui.on || O.fin.k) { this.el.guide.hidden = this.el.mark.hidden = true; return; }
+    if (O.lim.on) { this.el.marks.hidden = true; this.point(null); if (O.lim.v === 3) this.say('Un cuarto', 'Hay una cama y una persiana. Por los pasillos se vuelve a la iglesia.'); else this.say(`Pasillos · ${O.lim.idx} de ${O.lim.need}`, (O.lim.miss ? 'Es la misma sala. ' : '') + 'Escucha la nota del techo y sal por el pasillo que suena igual.'); return; }
     if (S.end) { const t = { tubo: ['Ahora el órgano eres tú', 'Canta cualquier cosa: ' + act + ' y mueve la mirada. Ellos te repiten.'], eco: ['El órgano quiere aprender de ti', 'Cántale algo: ' + act + ' y mueve la mirada.'], tacet: ['Sal por la puerta', ''] }[S.end]; this.say(...t); this.point(S.end === 'tacet' ? V(0, 2, 38) : null); return; }
     if (S.finale > 0 || R.state === 'tutti') { this.say('Entra en el órgano', 'La puerta está al pie, justo en medio.'); this.point(V(0, 2, S.organZ + 1)); return; }
     if (T) {
@@ -1388,8 +1676,11 @@ O.guide = {
       const n = T.ph[T.j], dp = O.tune.p(n.n) - S.singP; this.say(`Tu turno · nota ${T.j + 1} de ${T.ph.length}`, S.singing ? (Math.abs(dp) < .075 ? 'Ahí. Aguanta.' : dp > 0 ? 'Mira más arriba.' : 'Mira más abajo.') : `Mira al cerco y ${act}.`); this.point(V(n.x, n.y, S.organZ + 1), T.hold / .3, T.j + 1); return;
     }
     if (R.state === undefined) { this.say('Camina hasta el círculo', O.touch ? 'Pulgar izquierdo.' : 'Con W. Mira con el ratón.'); this.point(V(0, 1.4, 5)); return; }
+    const pz = O.pz, fal = pz.asked ? ` Encargo: ${pz.luz ? '✓' : '·'} luz ${pz.sueno ? '✓' : '·'} sábana ${pz.sello ? '✓' : '·'} sello.` : '';
+    if (P.z > 38.4) { this.point(null); const n = pz.count() === 3; this.say(n ? 'Vuelve con Lilupeti' : 'La plaza', (n ? 'Lo tienes todo.' : 'Alguien espera. Se acerca cuando no miras.') + fal); return; }
+    if (R.state === 'libre') { if (pz.atBed && !pz.sueno) { this.say('Quédate quieto', 'No te muevas ni mires a los lados. Que te tomen por colchón.'); this.point(null); return; } this.say('Puedes explorar', 'El rito sigue cuando vuelvas al círculo.' + (fal || (O.plaza.open ? ' La puerta del fondo está abierta.' : ''))); this.point(V(0, 1.4, 1)); return; }
     this.point(null); const next = R.order.indexOf('P', S.turn) - S.turn, q = next === 0 ? 'Luego lo repites tú.' : next === 1 ? 'Después te toca a ti.' : 'Todavía no te toca.';
-    if (['inhala', 'piensa', 'preludio'].includes(R.state)) this.say('Escucha al órgano', q); else if (R.state === 'repite') this.say('Un chico lo repite', q); else this.say('Puedes explorar', 'Las sábanas se atraviesan. Tras los pilares suena algo.');
+    if (['inhala', 'piensa', 'preludio'].includes(R.state)) this.say('Escucha al órgano', q); else if (R.state === 'repite') this.say('Un chico lo repite', q); else this.say('Puedes explorar', 'Se puede hablar con los chicos. Las sábanas se atraviesan.');
   }
 };
 
@@ -1401,17 +1692,17 @@ O.poke = {
   wait: 26, timers: {},
   hold(k, on, off, s) { clearTimeout(this.timers[k]); on(); this.timers[k] = setTimeout(off, s * 1000); },
   key(code) {
-    const c = code.replace(/Key|Digit/, ''), v = c.charCodeAt(0), S = O.s, A = O.audio; if (S.end) return; O.memory.poke(v * 7 % 64, v * 13 % 64, v * 9 & 255, 5); S.glitch = Math.max(S.glitch, .45); O.cage.bell(1 + v % 5, A.now, .1);
+    const c = code.replace(/Key|Digit/, ''), v = c.charCodeAt(0), S = O.s, A = O.audio; if (S.end || O.lim.on) return; O.memory.poke(v * 7 % 64, v * 13 % 64, v * 9 & 255, 5); S.glitch = Math.max(S.glitch, .45); O.cage.bell(1 + v % 5, A.now, .1);
     if (O.cage.on) { O.cage.poke(v); return; }
     const P = O.player, F = {
-      Q: () => this.hold('i', () => S.invert = true, () => S.invert = false, 2.5), E: () => this.hold('f', () => S.freeze = true, () => S.freeze = false, 5), R: () => this.hold('r', () => S.rollT = Math.PI, () => S.rollT = 0, 9),
+      Q: () => this.hold('i', () => S.invert = true, () => S.invert = false, 2.5), Z: () => this.hold('f', () => S.freeze = true, () => S.freeze = false, 5), R: () => this.hold('r', () => S.rollT = Math.PI, () => S.rollT = 0, 9),
       T: () => { P.yaw += Math.PI; }, Y: () => this.hold('p', () => S.flip = true, () => S.flip = false, 14), U: () => this.hold('c', () => S.crush = 2.4, () => S.crush = 1, 8), I: () => { S.still = 1; O.input.idle = 9; }, O: () => { O.canon.sink(); O.voices.slam(A.now, .4); },
       F: () => { O.sheets.list.forEach(s => s.v.y += 2.4); }, G: () => { P.x = 0; P.z = 4; S.glitch = 1; }, H: () => { P.x = (Math.random() < .5 ? -1 : 1) * 12.6; P.z = -20 + Math.random() * 50; S.glitch = 1; }, J: () => this.hold('z', () => S.fovT = 30, () => S.fovT = 0, 6), K: () => { O.kids.list.forEach(k => k.look = 'you'); setTimeout(() => O.kids.list.forEach(k => k.look = 'organ'), 6000); }, L: () => { S.sag = 1; }
     };
     if (F[c]) F[c](); else { O.world.U.uCorrupt.value = Math.min(1, O.world.U.uCorrupt.value + .06); if (/\d/.test(c)) { P.z = O.clamp(34 - c * 5.5, S.organZ + 5, 34); S.glitch = 1; } }
   },
   touch(x, y) { const g = O.text.glyph; if (!g || Math.hypot((x - g.x) * innerWidth, (y - g.y) * innerHeight) > 44) return false; O.text.glyph = null; this.key('Key' + g.c); return true; },
-  update(dt) { const S = O.s; S.roll = O.damp(S.roll || 0, S.rollT || 0, 1.4, dt); if (!S.playing || S.end || O.cage.on) return; this.wait -= dt; if (this.wait < 0) { if (O.text.glyph) { O.text.glyph = null; this.wait = 18 + Math.random() * 26; } else { O.text.glyph = { c: 'QERYUIOFGHJKL'[Math.random() * 13 | 0], x: .15 + Math.random() * .7, y: .16 + Math.random() * .34 }; this.wait = 7; } } }
+  update(dt) { const S = O.s; S.roll = O.damp(S.roll || 0, S.rollT || 0, 1.4, dt); if (!S.playing || S.end || O.cage.on || O.ui.on || O.lim.on) return; this.wait -= dt; if (this.wait < 0) { if (O.text.glyph) { O.text.glyph = null; this.wait = 18 + Math.random() * 26; } else { O.text.glyph = { c: 'QZRYUIOFGHJKL'[Math.random() * 13 | 0], x: .15 + Math.random() * .7, y: .16 + Math.random() * .34 }; this.wait = 7; } } }
 };
 
 </script>
@@ -1422,6 +1713,8 @@ O.fx = { // notas que se están viendo
   live: [], pulses: [0, 0, 0, 0], pitch: [0, 0, 0, .1],
   note(n, t, x, y) { this.live.push({ n, t, x, y }); }, hit(ch, g) { this.pulses[ch] = Math.max(this.pulses[ch], g); }
 };
+// el rito espera mientras hablas, resuelves algo o estás en otra parte
+O.hold = () => O.cage.on || O.ui.on || O.lim.on || (!O.s.end && O.player.z > 38.4);
 O.rite = {
   know: O.past.know ? Math.min(.35, O.past.know * .5) : .12, score: [], silences: 0, phrase: null,
   thoughts: ['HE CONTADO LAS RESPIRACIONES. SOBRA UNA.', 'NO ME TOCAN. ME PIENSAN CON EL AIRE.', 'ANTES ERA VIENTO. ANTES DEL VIENTO, DEUDA.', 'HABÍA UNA CIUDAD. LA GUARDO EN SOL.', 'CUANDO TE GIRAS PIENSO AL REVÉS.', 'QUIEN REPITE MAL ME ENSEÑA UN CUARTO.', 'QUÉDATE QUIETO Y TE VERÁN.', 'LA PARED TODAVÍA BAILA.', 'LAS SÁBANAS SON PUERTAS SIN CASA.', '¿QUIÉN CANTÓ ESTO ANTES QUE TÚ?', 'EL SILENCIO ES MI NOTA MÁS LARGA.', 'FALTA UN TUBO.'],
@@ -1438,7 +1731,7 @@ O.rite = {
 
   *script() {
     const S = O.s, A = O.audio, V = O.voices, K = O.kids.list, P = O.player; let t0 = S.t;
-    yield () => P.z < 17 || S.t - t0 > 26;
+    const back = () => Math.hypot(P.x, P.z - 1) < 13.5; yield back;
     for (let i = 0; i < 12; i++) {
       const mine = this.order[i] === 'P', ph = this.phrase = this.compose(this.lens[i], i); O.room.seq = ph.map(n => n.n); this.state = 'inhala';
       V.inhale(A.now + .05, 2.3); this.breathT = 1; yield 2.35; this.breathT = 0;
@@ -1449,7 +1742,7 @@ O.rite = {
         who.goal = new THREE.Vector3(0, 0, -5.5); K.forEach(k => { if (k !== who) k.look = who.goal; }); yield d + .9; yield () => b; this.state = 'repite';
         const at = A.now + .05, pl = O.canon.play(b, who.pos, at, 1.1); this.singer = { who, pl, ph, at }; yield d + .8; this.singer = null; who.live = 0; who.sung = true; who.goal = who.home.clone().multiplyScalar(who.i === 7 ? 1 : 1); if (who.i === 7) who.goal = new THREE.Vector3(2.5, 0, 3.5); K.forEach(k => k.look = 'organ'); this.absorb(b, ph, who.home, who);
       }
-      S.turn = i + 1; V.slam(A.now + .02, .55 + i * .04); S.glitch = Math.max(S.glitch, .35 + i * .04); O.world.U.uCorrupt.value = Math.min(1, O.world.U.uCorrupt.value + .055); this.state = 'reposo'; yield 2.2 + O.rand() * 1.6;
+      S.turn = i + 1; V.slam(A.now + .02, .55 + i * .04); S.glitch = Math.max(S.glitch, .35 + i * .04); O.world.U.uCorrupt.value = Math.min(1, O.world.U.uCorrupt.value + .055); this.state = 'reposo'; yield 2.6 + O.rand() * 1.6; if (S.turn === 2) O.plaza.unlock(); if (S.turn < 12) this.state = 'libre'; yield back;
     }
     yield* this.tutti();
   },
@@ -1474,27 +1767,27 @@ O.rite = {
     const chord = [6, 8, 9, 12, 15, 18, 22, 27].map((n, i) => { const p = O.organ.at(n, i); return { n, t: i * .5, d: 7, f: 25 * n, v: i / 7, x: p.x, y: p.y }; }); const again = () => { this.speak(chord, A.now + .05, .55); };
     again(); let next = S.t + 9; yield () => { if (S.t > next) { again(); next = S.t + 9; } return (O.player.z < S.organZ + 2.4 && Math.abs(O.player.x) < 1.6) || S.t - t0 > 75; };
     this.whiteT = 1; yield 2.6; const fid = this.score.reduce((a, b) => a + b, 0) / this.score.length; O.canon.stop(.6); this.rise = false; S.finale = 0; yield 3.2;
-    const kind = this.silences >= 3 ? 'tacet' : fid >= .5 ? 'tubo' : 'eco'; S.end = kind; O.save.set({ ends: { ...(O.past.ends || {}), [kind]: 1 } }); O.text.glyph = null; S.rollT = 0; S.flip = S.freeze = S.invert = false; O.kids.restore(); this.whiteT = 0; O.organ.slit.scale.x = .001; yield* this[kind]();
+    const kind = this.silences >= 3 ? 'tacet' : fid >= .5 ? 'tubo' : 'eco'; S.end = kind; O.fin.save(kind); O.text.glyph = null; S.rollT = 0; S.flip = S.freeze = S.invert = false; O.kids.restore(); this.whiteT = 0; O.organ.slit.scale.x = .001; yield* this[kind]();
   },
   // FIEL: eres el tubo que faltaba. Ahora piensas tú y ellos repiten.
   *tubo() {
-    const S = O.s, A = O.audio, K = O.kids.list; O.player.yaw = Math.PI; O.player.pitch = -.35; O.mouth.become(1); K.forEach(k => { k.look = 'organ'; k.goal = k.home; }); yield 3; O.text.say('AHORA TÚ ERES EL AIRE.', 7, 1); let c = 0; setTimeout(() => O.menu.again(), 60000);
+    const S = O.s, A = O.audio, K = O.kids.list; O.player.yaw = Math.PI; O.player.pitch = -.35; O.mouth.become(1); K.forEach(k => { k.look = 'organ'; k.goal = k.home; }); yield 3; O.text.say('AHORA TÚ ERES EL AIRE.', 7, 1); let c = 0; setTimeout(() => O.menu.again(), 45000);
     for (;;) { const T = this.free = { rec: [], t0: S.t, sung: 0, quiet: 0 }; yield () => T.sung > .4 && T.quiet > 1.3; this.free = null; const n = this.notesOf(T.rec); if (!n.length) continue; for (let i = 0; i < 3; i++) { const k = K[c++ % 7], b = yield* this.wait(O.canon.render(n, O.throats[k.i])); O.canon.play(b, k.pos, A.now, .9); this.singer = { who: k, ph: n, at: A.now }; yield Math.min(2.2, this.len(n) * .5); if (i === 2) { yield this.len(n) * .5; this.absorb(b, n, k.pos, k); if (O.canon.layers.length > 9) { const o = O.canon.layers.shift(); A.to(o.g.gain, 0, 2); } } k.live = 0; this.singer = null; } }
   },
   // INFIEL: el órgano ha aprendido a equivocarse y quiere que le escuches.
   *eco() {
-    const S = O.s, A = O.audio; O.player.x = 0; O.player.z = 4; O.player.yaw = 0; S.organZ = -13; yield 3; O.text.say('ENSÉÑAME.', 7, 1); setTimeout(() => O.menu.again(), 60000);
+    const S = O.s, A = O.audio; O.player.x = 0; O.player.z = 4; O.player.yaw = 0; S.organZ = -13; yield 3; O.text.say('ENSÉÑAME.', 7, 1); setTimeout(() => O.menu.again(), 45000);
     for (;;) { const T = this.free = { rec: [], t0: S.t, sung: 0, quiet: 0 }; yield () => T.sung > .4 && T.quiet > 1.2; this.free = null; const n = this.notesOf(T.rec); if (!n.length) continue; n.forEach(q => { const w = 1 + (Math.random() - .5) * .07; q.curve = q.curve.filter((_, i) => i % 4 === 0).map(c => ({ ...c, f: c.f * w })); const N = O.clamp(Math.round(q.f / 25), 6, 28), p = O.organ.at(N, Math.random() * 9 | 0); q.x = p.x; q.y = p.y; }); this.speak(n, A.now + .1, .9); yield this.len(n) + .5; O.text.say('¿ASÍ?', 3, 1); yield 1; }
   },
   // CALLADO: se va la luz. Cincuenta hercios menos. Fuera es de día.
   *tacet() {
-    const S = O.s; O.player.x = 0; O.player.z = 20; O.player.yaw = Math.PI; O.world.door.visible = false; this.dayT = 1; O.kids.list.forEach(k => { k.goal = new THREE.Vector3((k.i - 3) * .9, 0, 46); k.look = k.goal; }); yield 6; O.text.say('TACET.', 6, 1); this.bird = 1; yield () => O.player.z > 38; this.whiteT = 1; yield 5; O.menu.again();
+    const S = O.s; O.player.x = 0; O.player.z = 20; O.player.yaw = Math.PI; O.world.door.visible = false; this.dayT = 1; O.plaza.open = true; O.kids.list.forEach(k => { k.goal = new THREE.Vector3((k.i - 3) * .9, 0, 46); k.look = k.goal; }); yield 6; O.text.say('TACET.', 6, 1); this.bird = 1; yield () => O.player.z > 38; this.whiteT = 1; yield 5; O.fin.card('tacet');
   },
 
   start() { this.gen = this.script(); this.cond = 0; },
   update(dt) {
     const S = O.s, A = O.audio; S.breath = O.damp(S.breath, this.breathT || 0, this.breathT ? 1.1 : 3, dt); S.white = O.damp(S.white, this.whiteT || 0, 1.3, dt); if (this.rise) S.finale = Math.min(1, S.finale + dt * .05);
-    const U = O.world.U; U.uDay.value = O.damp(U.uDay.value, this.dayT || 0, .4, dt); if (this.bird && Math.random() < dt * .5) { const t = A.now; for (let i = 0; i < 4; i++) { const c = A.ctx, o = c.createOscillator(), e = A.gain(0, A.verb), q = t + i * .13; e.connect(A.master); o.frequency.setValueAtTime(3100 + 500 * Math.random(), q); o.frequency.exponentialRampToValueAtTime(2300 + 1900 * Math.random(), q + .08); e.gain.setValueAtTime(0, q); e.gain.linearRampToValueAtTime(.03, q + .02); e.gain.linearRampToValueAtTime(0, q + .1); o.connect(e); o.start(q); o.stop(q + .12); } }
+    const U = O.world.U; U.uDay.value = O.damp(U.uDay.value, O.lim.on ? .5 : this.dayT || 0, O.lim.on ? 9 : .4, dt); if (this.bird && Math.random() < dt * .5) { const t = A.now; for (let i = 0; i < 4; i++) { const c = A.ctx, o = c.createOscillator(), e = A.gain(0, A.verb), q = t + i * .13; e.connect(A.master); o.frequency.setValueAtTime(3100 + 500 * Math.random(), q); o.frequency.exponentialRampToValueAtTime(2300 + 1900 * Math.random(), q + .08); e.gain.setValueAtTime(0, q); e.gain.linearRampToValueAtTime(.03, q + .02); e.gain.linearRampToValueAtTime(0, q + .1); o.connect(e); o.start(q); o.stop(q + .12); } }
     // el órgano se acerca, pero solo cuando no lo miras
     if (!S.end) { const goal = O.lerp(-34, -14, S.turn / 12); if (S.organZ < goal && (S.facing < .1 || S.finale > 0)) S.organZ = Math.min(goal, S.organZ + dt * (S.finale > 0 ? 1.2 : 2.6)); }
     // cantar sin turno: el órgano pierde presión y se vuelve hacia ti
@@ -1502,7 +1795,7 @@ O.rite = {
     if (this.singer && this.singer.pl && S.singing) this.singer.pl.s.detune && A.to(this.singer.pl.s.detune, 1200 * Math.log2(S.singN / 12) * .35, .3); // y arrastras la voz ajena
     if (this.singer) { const { who, ph, at } = this.singer, t = A.now - at, n = ph.find(n => t > n.t && t < n.t + n.d); who.live = O.damp(who.live || 0, n ? 1 : 0, 14, dt); if (n) O.fx.pitch[1] = O.tune.p(n.f / 25); }
     this.listen(dt);
-    if (!this.gen || O.cage.on) return;
+    if (O.hold()) { if (this.turnData) this.turnData.t0 += dt; return; } if (!this.gen) return;
     if (typeof this.cond === 'number') { this.cond -= dt; if (this.cond > 0) return; } else if (!this.cond()) return;
     const r = this.gen.next(); this.cond = r.done ? 1e9 : r.value;
   },
@@ -1510,7 +1803,7 @@ O.rite = {
     const S = O.s, T = this.turnData || this.free, p = S.singP; let near = 0; if (O.cage.on) { O.mouth.set(S.singing, S.singN, S.singV, .4); return; }
     if (T) {
       const f = O.tune.f(S.singN), t = S.t - T.t0; if (S.singing) { T.sung += dt; T.quiet = 0; } else T.quiet += dt; T.ra = (T.ra || 0) + dt; if (T.ra > .06) { T.ra = 0; T.rec.push({ t, on: S.singing, f, v: S.singV }); }
-      if (T.ph && T.j < T.ph.length) { const n = T.ph[T.j], e = Math.abs(p - O.tune.p(n.n)); near = O.smooth(.16, .05, e); if (S.singing && e < .075) T.hold += dt; else T.hold = Math.max(0, T.hold - dt * .7); T.hint += dt; if (T.hold > .3) { T.hold = 0; T.j++; T.hint = 0; O.fx.note({ d: 1.1 }, O.audio.now, n.x, n.y); S.glitch = Math.max(S.glitch, .16); if (navigator.vibrate) navigator.vibrate(18); } }
+      if (T.ph && T.j < T.ph.length) { const n = T.ph[T.j], e = Math.abs(p - O.tune.p(n.n)); near = O.smooth(.16, .05, e); if (S.singing && e < O.opt.oido) T.hold += dt; else T.hold = Math.max(0, T.hold - dt * .7); T.hint += dt; if (T.hold > .3) { T.hold = 0; T.j++; T.hint = 0; O.fx.note({ d: 1.1 }, O.audio.now, n.x, n.y); S.glitch = Math.max(S.glitch, .16); if (navigator.vibrate) navigator.vibrate(18); } }
     }
     this.near = near; O.mouth.set(S.singing, S.singN, S.singV, near);
   }
@@ -1519,7 +1812,7 @@ O.rite = {
 </script>
 <script>
 /* ARRANQUE Y BUCLE */
-O.opt = { vol: .9, sens: 1, plain: false, guide: true, soft: O.calm, ...(O.save.get().opt || {}) };
+O.opt = { vol: .9, sens: 1, plain: false, guide: true, inv: false, grande: false, oido: .075, res: 300, grain: 1, soft: O.calm, ...(O.save.get().opt || {}) };
 O.fwd = new THREE.Vector3(0, 0, -1);
 O.menu = {
   open: false, $: id => document.getElementById(id),
@@ -1527,14 +1820,14 @@ O.menu = {
   again() { this.$('again').hidden = false; },
   init() {
     const $ = this.$, bind = (id, k, f) => { const e = $(id), c = e.type === 'checkbox'; e[c ? 'checked' : 'value'] = O.opt[k]; e.addEventListener('input', () => { O.opt[k] = c ? e.checked : +e.value; O.save.set({ opt: O.opt }); f && f(); }); };
-    bind('vol', 'vol', () => O.audio.ready && O.audio.to(O.audio.out.gain, O.opt.vol, .05)); bind('sens', 'sens'); bind('plain', 'plain'); bind('guia', 'guide'); bind('soft', 'soft', () => O.calm = O.opt.soft); O.calm = O.opt.soft;
+    bind('vol', 'vol', () => O.audio.ready && O.audio.to(O.audio.out.gain, O.opt.vol, .05)); bind('sens', 'sens'); bind('plain', 'plain'); bind('guia', 'guide'); bind('inv', 'inv'); bind('grano', 'grain'); bind('oido', 'oido'); bind('res', 'res'); const big = () => document.body.classList.toggle('grande', O.opt.grande); bind('grande', 'grande', big); big(); const n = O.fin.count(); $('vistos').textContent = n ? `Finales vistos: ${n} de 7` : 'Siete finales'; $('finx').onclick = () => location.reload(); bind('soft', 'soft', () => O.calm = O.opt.soft); O.calm = O.opt.soft;
     $('go').onclick = () => this.toggle(false); $('pause').onclick = () => this.toggle(true); $('again').onclick = $('re').onclick = () => location.reload();
   }
 };
 {
   const S = O.s, cv = O.cv = document.getElementById('c'), r = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }); r.setPixelRatio(1); r.autoClear = true; r.setClearColor(0, 1); THREE.ColorManagement.enabled = false; r.outputColorSpace = THREE.LinearSRGBColorSpace;
-  O.renderer = r; O.cam = new THREE.PerspectiveCamera(75, 1, .05, 200); O.memory.init(); O.world.init(); O.kids.init(O.world.scene); O.sheets.init(O.world.scene); O.post.init(r); O.cage.init(); O.text.init(); O.input.init(cv); O.menu.init(); S.crush = 1; let q = 1;
-  const size = O.resize = () => { const W = innerWidth, H = innerHeight, D = window.devicePixelRatio || 1, k = D / Math.max(1, Math.round(D * Math.min(W, H) / (O.touch ? 236 : 300))) / S.crush * q, w = Math.max(64, Math.round(W * k)), h = Math.max(64, Math.round(H * k)); if (w === size.w && h === size.h) return; size.w = w; size.h = h; r.setSize(w, h, false); O.post.size(w, h); O.text.size(w, h); O.cage.u.uRes.value.set(w, h); O.world.U.uSnap.value.set(w * .42, h * .42); O.cam.aspect = W / H; O.fov0 = W < H ? 84 : 70; };
+  O.renderer = r; O.cam = new THREE.PerspectiveCamera(75, 1, .05, 200); O.memory.init(); O.world.init(); O.kids.init(O.world.scene); O.sheets.init(O.world.scene); O.post.init(r); O.cage.init(); O.plaza.init(O.world.scene); O.pz.init(O.world.scene); O.lim.init(); O.ui.init(); O.text.init(); O.input.init(cv); O.menu.init(); S.crush = 1; let q = 1;
+  const size = O.resize = () => { const W = innerWidth, H = innerHeight, D = window.devicePixelRatio || 1, k = D / Math.max(1, Math.round(D * Math.min(W, H) / (O.touch ? Math.min(236, O.opt.res) : O.opt.res))) / S.crush * q, w = Math.max(64, Math.round(W * k)), h = Math.max(64, Math.round(H * k)); if (w === size.w && h === size.h) return; size.w = w; size.h = h; r.setSize(w, h, false); O.post.size(w, h); O.text.size(w, h); O.cage.u.uRes.value.set(w, h); O.world.U.uSnap.value.set(w * .42, h * .42); O.cam.aspect = W / H; O.fov0 = W < H ? 84 : 70; };
   size(); addEventListener('resize', size);
 
   const visuals = dt => {
@@ -1555,10 +1848,10 @@ O.menu = {
     if (S.playing && frames++ > 60) { slow = O.damp(slow, raw > (O.touch ? .043 : .026) ? 1 : 0, .8, dt); if (slow > .6 && q > .5) { q *= .8; slow = 0; frames = 20; } } // se adapta al aparato
     size(); if (O.audio.ready) { S.loud = O.damp(S.loud, O.clamp(O.audio.read() * 1.5), 14, dt); }
     S.glitch = Math.max(0, S.glitch - dt * .75); O.input.update(dt); O.poke.update(dt); O.cam.fov = O.damp(O.cam.fov, O.fov0 - (S.fovT || 0) + S.finale * 14 + S.breath * -5, 3, dt); O.cam.updateProjectionMatrix(); O.cam.updateMatrixWorld();
-    if (O.audio.ready) { O.audio.listen(O.cam.position, O.fwd); if (S.playing) { O.rite.update(dt); O.canon.update(dt); O.room.update(dt); O.cage.update(dt); } }
+    if (O.audio.ready) { O.audio.listen(O.cam.position, O.fwd); if (S.playing) { O.rite.update(dt); O.canon.update(dt); O.room.update(dt); O.cage.update(dt); O.lim.update(dt); O.plaza.update(dt); O.pz.update(dt); O.fin.update(dt); O.ui.update(dt); } }
     O.organ.update(dt); O.kids.update(dt); O.sheets.update(dt); O.memory.update(dt); visuals(dt); O.text.update(dt); O.guide.update(dt);
     const mx = Math.max(O.cage.mix > .004 ? O.cage.mix * 1.04 : 0, S.end ? 0 : O.cage.bleed); O.post.acc.uniforms.uMix.value = mx;
-    if (O.cage.mix < .97) { r.setRenderTarget(O.post.A); r.clear(); r.render(O.world.scene, O.cam); } if (O.cage.mix > .01) { r.setRenderTarget(O.post.B); r.render(O.cage.scene, O.cage.cam); } O.post.run();
+    if (O.cage.mix < .97) { r.setRenderTarget(O.post.A); r.clear(); r.render(O.lim.on ? O.lim.scene : O.world.scene, O.cam); } if (O.cage.mix > .01) { r.setRenderTarget(O.post.B); r.render(O.cage.scene, O.cage.cam); } O.post.run();
   };
   requestAnimationFrame(loop);
 

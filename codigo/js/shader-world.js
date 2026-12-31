@@ -135,18 +135,23 @@ O.glsl = {
       float fo=.5+.5*sin(atan(vL.y,vL.x)*13.+vL.z+length(vL.xy)*3.);
       e=.03+.55*fold*fold+.13*fo*smoothstep(.5,1.6,length(vL.xy))+.10*max(N.y,0.)+mole*(.09+uAmp*.4)*smoothstep(1.5,.2,length(vL.xy)); al=.32*(.4+.6*fo); e*=1.-uFall*.75;
     }
+    else if(k==10.){vec2 q=abs(N.x)>.5?vP.zy:vP.xy;q=floor(q*22.)/22.;float s=step(.5,fract(q.x*2.2));vec2 c=q*vec2(2.2,1.6);al*=.62+.16*s-.3*(1.-step(.5,abs(fract(c.x)-.5)*2.+abs(fract(c.y)-.5)*2.))*(.6+.4*h21(floor(c)));al*=1.-.35*smoothstep(.55,.8,vn(vec3(q*.7,2.)));al*=mix(.45,1.,step(.12,vP.y));}
+    else if(k==11.){vec3 q=vP*3.2;vec3 g=step(.06,fract(q));float m=abs(N.y)>.5?g.x*g.z:abs(N.x)>.5?g.y*g.z:g.x*g.y;al*=.35+.65*m*(.85+.15*h31(floor(q)));}
+    else if(k==12.){vec2 q=floor(vP.xz*26.);al*=.34+.34*h21(q)+.18*step(.5,fract((q.x+q.y)*.125));al*=1.-.4*smoothstep(.6,.75,vn(vec3(vP.xz*.5,7.)));}
+    else if(k==13.){vec2 g=step(.03,fract(vP.xz*.83));al*=(.4+.6*g.x*g.y)*(.9+.1*h21(floor(vP.xz*18.)));}
+    else if(k==14.){vec2 q=vP.xz;float r=sin(q.x*5.+uT*1.3+sin(q.y*4.+uT))*sin(q.y*6.-uT*1.1+sin(q.x*3.));al=.25;e+=.18+.5*smoothstep(.55,.95,abs(r));}
     float w=waves(N); float f=exp(-D*.015);
     float au=uAura/(1.+D*D*.13)*max(dot(N,V),.15);
     float lum=al*(sky+w*1.5+au+uDay*.55*(.4+.6*max(N.z,0.)))+e;
     if(k!=2.)lum=lum*f+(1.-f)*.075*(.7+w);
     // G y B llevan orientación y distancia: el revelado saca de ahí las aristas
-    float code=k==2.||k==7.||k==8.||k==9.?0.:k==4.?.5:.5+.5*dot(N,vec3(.52,.31,.79));
+    float code=k==2.||k==7.||k==8.||k==9.?0.:k==4.||k==14.?.5:.5+.5*dot(N,vec3(.52,.31,.79));
     gl_FragColor=vec4(lum,code,k==2.?0.:clamp(1.-log(1.+D)/4.4,0.,1.),1.);
   }`,
 
   sheetVert: `
   attribute vec4 aA; varying vec3 vP,vN,vL; varying vec4 vA; varying float vGlow; varying vec4 vQ;
-  uniform float uT,uPh,uFall,uAmp; uniform vec2 uSnap;
+  uniform float uT,uPh,uFall,uAmp,uBed; uniform vec2 uSnap;
   void main(){
     vec2 q=position.xy; float r=length(q),a=atan(q.y,q.x); vA=vec4(9.,.8,0.,0.); vL=vec3(q,0.); vGlow=0.; vN=vec3(0,1,0);
     float cap=min(r/.72,1.)*1.57, out1=max(r-.72,0.);
@@ -159,7 +164,7 @@ O.glsl = {
     p+=uAmp*.05*sin(vec3(37.,41.,29.)*uT+q.xyx*20.);
     vec3 g=vec3(q.x*1.1,.03+.10*abs(sin(q.x*5.+sin(q.y*4.)*2.))*exp(-r*.4),q.y*1.1);
     float k=uFall*uFall;
-    vec4 w=modelMatrix*vec4(p,1.); vec4 gw=vec4(modelMatrix[3].x+g.x*1.6,g.y,modelMatrix[3].z+g.z*1.6,1.);
+    vec4 w=modelMatrix*vec4(p,1.); vec4 gw=vec4(modelMatrix[3].x+g.x*mix(1.6,.62,step(.1,uBed)),g.y+uBed,modelMatrix[3].z+g.z*mix(1.6,1.05,step(.1,uBed)),1.);
     w=mix(w,gw,smoothstep(0.,1.,k)); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; vQ=vec4(vP*gl_Position.w,gl_Position.w);
     if(gl_Position.w>.05){vec3 q=gl_Position.xyz/gl_Position.w;q.xy=floor(q.xy*uSnap+.5)/uSnap;gl_Position.xyz=q*gl_Position.w;}
   }`.replace('smooth_(r)', 'smoothstep(.2,1.3,r)'),

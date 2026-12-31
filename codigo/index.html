@@ -29,7 +29,15 @@ h1{font:400 clamp(88px,27vw,250px)/.8 "Jacquard 24",DotGothic16,serif;margin:0;c
 #mouth i{display:block;width:60px;height:5px;background:var(--w);border-radius:50%;transition:height .12s,width .12s}
 #mouth.on i{height:62px;width:44px}
 #menu{position:fixed;inset:0;display:grid;place-items:center;background:#050505e6;padding:18px;touch-action:auto}
-#menu div{display:grid;gap:16px;width:min(100%,360px)}
+#menu{overflow:auto}#menu div{display:grid;gap:6px;width:min(100%,380px)}
+select{font:inherit;color:inherit;background:var(--k);border:2px solid var(--w);min-height:40px;padding:2px 8px}
+#act{position:fixed;left:50%;bottom:calc(9% + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:18px;white-space:nowrap}
+#talk{position:fixed;left:0;right:0;bottom:0;display:grid;justify-items:center;padding:0 12px calc(16px + env(safe-area-inset-bottom));z-index:3;touch-action:auto}
+#say,#panel{width:min(100%,760px);background:var(--k);border:3px solid var(--w);padding:18px 20px;min-height:170px}#talk p{margin:0 0 10px}#who{font-weight:400;background:var(--w);color:var(--k);padding:1px 9px}#sub2{font-size:14px}#txt{font-size:21px;line-height:1.45;min-height:3em}.grande #txt{font-size:28px}.grande #line{font-size:26px}.grande #sub{font-size:20px}
+#opts{display:grid;gap:6px;justify-items:start}#opts button{border:0;padding:4px 10px;min-height:40px;text-align:left;font-size:18px}
+#panel{display:grid;gap:12px;justify-items:center;text-align:center}#panel[hidden]{display:none}h2{font:400 46px/1 "Jacquard 24",DotGothic16,serif;margin:0}#pbody{display:grid;gap:14px;justify-items:center;width:100%}#lis{width:200px;height:200px;image-rendering:pixelated;border:2px solid var(--w)}#pbody input[type=range]{width:min(100%,460px)}
+#steps{display:flex;gap:8px}#steps i{width:34px;height:52px;border:2px solid var(--w)}#steps .at{background:#777}#steps .ok{background:var(--w)}#steps .no{background:repeating-linear-gradient(45deg,var(--w) 0 3px,var(--k) 3px 7px)}#hit{min-width:200px;min-height:64px}
+#fin{position:fixed;inset:0;z-index:5;background:var(--k);display:grid;place-items:center;padding:20px;text-align:center;overflow:auto;touch-action:auto}#fin div{display:grid;gap:14px;justify-items:center;max-width:560px}#fin p{margin:0}#fname{font-size:clamp(54px,11vw,96px)}#fall{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:14px;opacity:.6}#fall .ok{background:var(--w);color:var(--k);padding:0 6px}
 #menu label{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
 input[type=range]{accent-color:var(--w);width:160px}input[type=checkbox]{accent-color:var(--w);width:24px;height:24px}
 #guide{position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));display:grid;justify-items:center;gap:4px;padding:0 58px;text-align:center;pointer-events:none}
@@ -45,10 +53,13 @@ input[type=range]{accent-color:var(--w);width:160px}input[type=checkbox]{accent-
 <body>
 <canvas id="c" aria-label="Organum, juego en primera persona"></canvas>
 <main id="title"><h1>Organum</h1>
-<div class="low"><p>Cyberdurum presenta</p><button id="enter" disabled>cargando</button><p id="how"></p><p>Con auriculares y a oscuras. Contiene parpadeos, ruido visual y graves súbitos.</p></div></main>
+<div class="low"><p>Cyberdurum presenta</p><button id="enter" disabled>cargando</button><p id="how"></p><p id="vistos"></p><p>Con auriculares y a oscuras. Contiene parpadeos, ruido visual y graves súbitos.</p></div></main>
 <div id="stick"><span id="knob"></span></div>
 <button id="mouth" aria-label="Cantar"><i></i></button>
 <button id="pause" aria-label="Pausa">II</button>
+<button id="act" hidden></button>
+<section id="talk" hidden><div id="say"><p><b id="who"></b> <span id="sub2"></span></p><p id="txt"></p><div id="opts"></div></div><div id="panel" hidden><h2 id="ptitle"></h2><p id="phelp"></p><div id="pbody"></div><button id="pclose">dejarlo</button></div></section>
+<section id="fin" hidden><div><p id="fnum"></p><h2 id="fname"></h2><p id="ftxt"></p><ul id="fall"></ul><button id="finx">otra vez</button></div></section>
 <button id="again" hidden>otra vez</button>
 <div id="guide" hidden><div id="marks"></div><b id="line"></b><span id="sub"></span></div>
 <div id="mark" hidden><b id="ring"></b></div>
@@ -57,13 +68,18 @@ input[type=range]{accent-color:var(--w);width:160px}input[type=checkbox]{accent-
 <label for="vol">volumen<input id="vol" type="range" min="0" max="1" step=".05"></label>
 <label for="sens">sensibilidad<input id="sens" type="range" min=".3" max="2.5" step=".1"></label>
 <label for="guia">guía en pantalla<input id="guia" type="checkbox"></label>
+<label for="oido">oído<select id="oido"><option value=".12">generoso</option><option value=".075">normal</option><option value=".045">fino</option></select></label>
+<label for="res">imagen<select id="res"><option value="180">rota</option><option value="300">PlayStation</option><option value="480">nítida</option></select></label>
+<label for="grano">grano<input id="grano" type="range" min="0" max="2" step=".1"></label>
+<label for="inv">invertir mirada<input id="inv" type="checkbox"></label>
+<label for="grande">letra grande<input id="grande" type="checkbox"></label>
 <label for="plain">texto descifrado<input id="plain" type="checkbox"></label>
 <label for="soft">menos parpadeo<input id="soft" type="checkbox"></label>
 <button id="re">empezar de nuevo</button>
 <p style="margin:0;text-align:center">Cyberdurum</p></div></section>
 <script>
 const coarse=matchMedia('(pointer:coarse)').matches;if(coarse)document.body.classList.add('touch');
-document.getElementById('how').textContent=coarse?'Pulgar izquierdo: andar. Derecho: mirar. La boca: mantener y arrastrar.':'WASD: andar. Ratón: mirar. Espacio o clic: mantener. Las demás teclas: también. Esc: pausa.';
+document.getElementById('how').textContent=coarse?'Pulgar izquierdo: andar. Derecho: mirar. La boca: mantener y arrastrar.':'WASD: andar. Ratón: mirar. Espacio o clic: cantar. E: hablar y tocar. Las demás teclas: también. Esc: pausa.';
 addEventListener('error',e=>{const b=document.getElementById('enter');if(!document.body.classList.contains('in')){b.textContent='no arranca';document.getElementById('how').textContent='Este navegador no ha podido encender el 3D ('+(e.message||'carga')+').'}});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
@@ -79,6 +95,12 @@ addEventListener('error',e=>{const b=document.getElementById('enter');if(!docume
 <script src="js/world.js"></script>
 <script src="js/beings.js"></script>
 <script src="js/cage.js"></script>
+<script src="js/lines.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/plaza.js"></script>
+<script src="js/puzzles.js"></script>
+<script src="js/liminal.js"></script>
+<script src="js/finales.js"></script>
 <script src="js/text.js"></script>
 <script src="js/input.js"></script>
 <script src="js/guide.js"></script>

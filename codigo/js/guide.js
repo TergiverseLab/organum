@@ -17,6 +17,8 @@ O.guide = {
       const F = C.near; this.say(`Cruza la pared que late · ${C.idx} de ${C.goal.length}`, 'Aquí las paredes se atraviesan. ' + (O.touch ? 'Pulgar izquierdo: avanzar y girar.' : 'W y S avanzan, A y D giran.'));
       if (F) { const a = Math.atan2(F.side, F.fw), m = this.el.mark; m.hidden = false; const x = Math.sin(a), y = Math.cos(a); m.style.transform = `translate(${innerWidth / 2 + x * Math.min(innerWidth * .38, 200)}px,${innerHeight * .5 - y * 70}px)`; m.classList.add('out'); m.style.setProperty('--a', Math.atan2(-y, x) + 'rad'); this.el.ring.textContent = ''; } else this.point(null); return;
     }
+    if (O.ui.on || O.fin.k) { this.el.guide.hidden = this.el.mark.hidden = true; return; }
+    if (O.lim.on) { this.el.marks.hidden = true; this.point(null); if (O.lim.v === 3) this.say('Un cuarto', 'Hay una cama y una persiana. Por los pasillos se vuelve a la iglesia.'); else this.say(`Pasillos · ${O.lim.idx} de ${O.lim.need}`, (O.lim.miss ? 'Es la misma sala. ' : '') + 'Escucha la nota del techo y sal por el pasillo que suena igual.'); return; }
     if (S.end) { const t = { tubo: ['Ahora el órgano eres tú', 'Canta cualquier cosa: ' + act + ' y mueve la mirada. Ellos te repiten.'], eco: ['El órgano quiere aprender de ti', 'Cántale algo: ' + act + ' y mueve la mirada.'], tacet: ['Sal por la puerta', ''] }[S.end]; this.say(...t); this.point(S.end === 'tacet' ? V(0, 2, 38) : null); return; }
     if (S.finale > 0 || R.state === 'tutti') { this.say('Entra en el órgano', 'La puerta está al pie, justo en medio.'); this.point(V(0, 2, S.organZ + 1)); return; }
     if (T) {
@@ -24,7 +26,10 @@ O.guide = {
       const n = T.ph[T.j], dp = O.tune.p(n.n) - S.singP; this.say(`Tu turno · nota ${T.j + 1} de ${T.ph.length}`, S.singing ? (Math.abs(dp) < .075 ? 'Ahí. Aguanta.' : dp > 0 ? 'Mira más arriba.' : 'Mira más abajo.') : `Mira al cerco y ${act}.`); this.point(V(n.x, n.y, S.organZ + 1), T.hold / .3, T.j + 1); return;
     }
     if (R.state === undefined) { this.say('Camina hasta el círculo', O.touch ? 'Pulgar izquierdo.' : 'Con W. Mira con el ratón.'); this.point(V(0, 1.4, 5)); return; }
+    const pz = O.pz, fal = pz.asked ? ` Encargo: ${pz.luz ? '✓' : '·'} luz ${pz.sueno ? '✓' : '·'} sábana ${pz.sello ? '✓' : '·'} sello.` : '';
+    if (P.z > 38.4) { this.point(null); const n = pz.count() === 3; this.say(n ? 'Vuelve con Lilupeti' : 'La plaza', (n ? 'Lo tienes todo.' : 'Alguien espera. Se acerca cuando no miras.') + fal); return; }
+    if (R.state === 'libre') { if (pz.atBed && !pz.sueno) { this.say('Quédate quieto', 'No te muevas ni mires a los lados. Que te tomen por colchón.'); this.point(null); return; } this.say('Puedes explorar', 'El rito sigue cuando vuelvas al círculo.' + (fal || (O.plaza.open ? ' La puerta del fondo está abierta.' : ''))); this.point(V(0, 1.4, 1)); return; }
     this.point(null); const next = R.order.indexOf('P', S.turn) - S.turn, q = next === 0 ? 'Luego lo repites tú.' : next === 1 ? 'Después te toca a ti.' : 'Todavía no te toca.';
-    if (['inhala', 'piensa', 'preludio'].includes(R.state)) this.say('Escucha al órgano', q); else if (R.state === 'repite') this.say('Un chico lo repite', q); else this.say('Puedes explorar', 'Las sábanas se atraviesan. Tras los pilares suena algo.');
+    if (['inhala', 'piensa', 'preludio'].includes(R.state)) this.say('Escucha al órgano', q); else if (R.state === 'repite') this.say('Un chico lo repite', q); else this.say('Puedes explorar', 'Se puede hablar con los chicos. Las sábanas se atraviesan.');
   }
 };

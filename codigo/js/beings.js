@@ -87,7 +87,7 @@
     init(scene) {
       const g = new THREE.PlaneGeometry(2.7, 2.7, 24, 24); g.setAttribute('aA', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4));
       [[-3.6, 20, 1.1], [5, 11, 1.3], [-8, -3, 1.5], [8.2, -6, 1.2], [3, 27, 1.7], [-6, 15, 2.1], [6, -13, 1.9], [-1, 2, 2.4]].forEach(([x, z, s], i) => {
-        const own = { uPh: { value: i }, uFall: { value: 0 } }, m = new THREE.Mesh(g, O.world.mat(own, O.glsl.sheetVert)); m.frustumCulled = false; m.scale.setScalar(s);
+        const own = { uPh: { value: i }, uFall: { value: 0 }, uBed: { value: 0 } }, m = new THREE.Mesh(g, O.world.mat(own, O.glsl.sheetVert)); m.frustumCulled = false; m.scale.setScalar(s);
         const high = i > 3; m.position.set(x, high ? 6 + i * .7 : 2.35, z); scene.add(m); this.list.push({ m, i, high, home: m.position.clone(), v: new V3(), ph: i * 1.7, used: false, u: m.material.uniforms, amp: 0 });
       });
     },
@@ -105,11 +105,11 @@
         const p = s.m.position, w = 1.5 + S.loud * 2.2 + (s.i % 3) * .2; s.ph += dt * w; s.u.uPh.value = s.ph; const pulse = Math.max(0, Math.cos(s.ph));
         s.v.y += (pulse * pulse * .62 - .17 - (p.y - s.home.y) * .22) * dt;
         const t = S.t * .09 + s.i * 2; s.v.x += ((s.home.x + Math.sin(t) * 3) - p.x) * .05 * dt; s.v.z += ((s.home.z + Math.cos(t * .8) * 4) - p.z) * .05 * dt;
-        const dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz); if (S.playing && !S.end && S.still > .4 && d < 14 && !s.high) { s.v.x += dx / d * .3 * dt; s.v.z += dz / d * .3 * dt; } // se acercan a lo que no se mueve
+        const dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz); if (S.playing && !S.end && S.still > .4 && d < 14 && !s.high && !O.pz.atBed) { s.v.x += dx / d * .3 * dt; s.v.z += dz / d * .3 * dt; } // se acercan a lo que no se mueve
         s.v.multiplyScalar(Math.exp(-dt * .9)); p.addScaledVector(s.v, dt); s.m.rotation.y += dt * .07; s.m.rotation.x = s.v.z * .4; s.m.rotation.z = -s.v.x * .4;
         s.amp = O.damp(s.amp, d < 5 ? 1 - d / 5 : 0, 3, dt); s.u.uAmp.value = s.amp;
         if (s.pan) { const A = O.audio; A.place(s.pan, p.x, p.y, p.z); A.to(s.g.gain, S.end ? 0 : (.5 + pulse) * (1 + s.amp * 2), .1); A.to(s.r.gain, S.end ? 0 : .02 + s.amp * .12 * (1 - pulse), .1); }
-        if (S.playing && !S.end && !O.cage.on && O.cage.cool <= 0 && d < 1.05 * s.m.scale.x && !s.high) O.cage.enter(s);
+        if (S.playing && !S.end && !O.cage.on && O.cage.cool <= 0 && !O.pz.atBed && !O.ui.on && d < 1.05 * s.m.scale.x && !s.high) O.cage.enter(s);
       });
     }
   };
