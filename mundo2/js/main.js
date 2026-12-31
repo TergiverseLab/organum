@@ -13,7 +13,7 @@
   R.outputColorSpace = THREE.LinearSRGBColorSpace; O.post.iniciar(R);
   addEventListener('resize', talla); talla();
   var aire = { c: [0, 0, 0], cerca: 1, lejos: 10 }, antes = 0, bob = 0;
-  O.cargar(['losa', 'niebla', 'ladrillo', 'ladrillo2', 'mantel', 'trama', 'gotele', 'techo', 'carretera', 'mancha', 'rojo', 'corazon'], function () {
+  O.cargar(['losa', 'niebla', 'ladrillo', 'ladrillo2', 'mantel', 'trama', 'gotele', 'techo', 'carretera', 'mancha', 'rojo', 'corazon', 'trapA', 'trapJ'], function () {
     O.mundo.hacer(escena); O.seres.hacer(escena); O.seres.adornar(escena);
     O.s.x = (O.inicio.col + .5) * O.CELDA; O.s.z = (O.inicio.fil + .5) * O.CELDA; O.s.yaw = O.inicio.yaw;
     O.control.iniciar(lienzo); O.control.alTocar = function () { O.voz.toque(); };

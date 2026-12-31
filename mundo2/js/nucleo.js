@@ -6,7 +6,7 @@ O.cargar = function (nombres, fin) {
   var L = new THREE.TextureLoader(), n = nombres.length;
   nombres.forEach(function (k) {
     L.load('tex/' + k + '.png', function (t) {
-      t.magFilter = /mancha|rojo|corazon/.test(k) ? THREE.NearestFilter : THREE.LinearFilter; t.minFilter = THREE.LinearFilter;   // superficies borrosas, recortes duros
+      t.magFilter = /mancha|rojo|corazon|trap/.test(k) ? THREE.NearestFilter : THREE.LinearFilter; t.minFilter = THREE.LinearFilter;   // superficies borrosas, recortes duros
       t.generateMipmaps = false;
       t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
       t.colorSpace = THREE.NoColorSpace;   // color en crudo, sin conversiones

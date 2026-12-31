@@ -1,5 +1,5 @@
 // VOZ: enseña el nombre del lugar al entrar y la ficha del ser cuando te acercas.
-// Un toque pasa a la línea siguiente: primero hábitat y costumbres, luego el testimonio.
+// Un toque pasa a la línea siguiente.
 O.voz = {
   ser: null, i: 0, lineas: [],
   lugar: function (zona) {
@@ -13,10 +13,7 @@ O.voz = {
     if (s === this.ser) return; this.ser = s; this.i = 0;
     var el = document.getElementById('voz');
     if (!s) { el.style.display = 'none'; return; }
-    var d = s.d, l = [];
-    if (d.habitat) l.push(['hábitat', d.habitat]);
-    (d.costumbres || []).forEach(function (c) { l.push(['costumbre', c]); });
-    (d.testimonio || []).forEach(function (c) { l.push(['dice', c]); });
+    var d = s.d, l = (d.lineas || []).slice();      // cada línea: [de dónde viene, texto literal]
     if (!l.length) l.push(['', '[ ficha vacía: falta el lore de este ser ]']);
     this.lineas = l; el.style.display = 'block'; this.pintar();
   },
