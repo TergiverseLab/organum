@@ -3,7 +3,7 @@
 <title>Organum, el manga</title>
 <meta name="description" content="El manga de Organum. La tecnorrave alimentaba a los vientres resonívoros.">
 <meta property="og:title" content="Organum, el manga">
-<meta property="og:image" content="https://tergiverselab.github.io/organum/manga/03.png">
+<meta property="og:image" content="https://tergiverselab.github.io/organum/manga/01.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@ a{color:inherit}h1{font:400 clamp(40px,7vw,64px)/.9 "Jacquard 24",DotGothic16,se
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;flex-wrap:wrap}
 header a{min-height:44px;display:inline-flex;align-items:center}
 #pag{display:block;margin:0 auto;padding:0;border:0;background:none;cursor:zoom-in;max-width:100%}
-#pag img{display:block;margin:0 auto;height:calc(100vh - 96px);width:auto;max-width:100%;object-fit:contain}
+#pag img{display:block;margin:0 auto;height:calc(100vh - 162px);width:auto;max-width:100%;object-fit:contain}
 #pag.ancho{cursor:zoom-out}#pag.ancho img{height:auto;width:min(100vw,1024px)}
 #pag:focus-visible{outline:4px solid var(--w)}
 nav{position:sticky;bottom:0;display:flex;justify-content:center;align-items:center;gap:16px;padding:10px 16px;background:var(--k)}
@@ -26,13 +26,14 @@ button.b{font:inherit;color:var(--w);background:var(--k);border:2px solid var(--
 </style></head><body>
 <header><h1>El manga</h1><span id="n" aria-live="polite"></span><a href="./">Volver a Cyberdurum</a></header>
 <main><button id="pag" aria-label="Ampliar o reducir la página"><img id="im" width="1024" height="1536" alt=""></button></main>
-<nav id="nav" aria-label="Páginas"><button class="b" id="ant">Anterior</button><button class="b" id="sig">Siguiente</button></nav>
+<nav id="nav" aria-label="Páginas"><button class="b" id="sig">← Siguiente</button><button class="b" id="ant">Anterior →</button></nav>
 <script>{
 /* Para añadir páginas: sube la imagen a manga/ y ponla en esta lista, en orden de lectura */
-const P=[{n:3,src:'manga/03.webp',alt:'Página 3. Robots con casulla y altavoz en el vientre gruñen en fila. Un chico con capucha canta ante un micrófono: «Gregoriano, voces eunucas, gárgaras melódicas…». «La tecnorrave alimentaba a los vientres resonívoros», ante un gran órgano. Un robot tiende la mano y una figura cubierta de placas de Petri la rechaza: «¡Sin contacto!». Tres órganos de membrana gritan: «Voraz. Voraz. Voraz».'}];
+const P=[{n:1,src:'manga/01.webp',alt:'Página 1. Robots con casulla y altavoz en el vientre gruñen en fila. Un chico con capucha canta ante un micrófono: «Gregoriano, voces eunucas, gárgaras melódicas…». «La tecnorrave alimentaba a los vientres resonívoros», ante un gran órgano. Un robot tiende la mano y una figura cubierta de placas de Petri la rechaza: «¡Sin contacto!». Tres órganos de membrana gritan: «Voraz. Voraz. Voraz».'},
+{n:2,src:'manga/02.webp',alt:'Página 2. Dos robots con casulla se miran. «¿Me oyes?». «Sí». «No me refiero al sonido». Sus dedos mecánicos se tocan y salta una chispa. El gran órgano calla mientras la figura de las placas de Petri extiende la mano: «Por primera vez, Organum dejó de resonar».'}];
 const $=i=>document.getElementById(i);let i=0;
-const go=k=>{i=Math.max(0,Math.min(P.length-1,k));const p=P[i];$('im').src=p.src;$('im').alt=p.alt;$('n').textContent='Página '+p.n;$('ant').disabled=!i;$('sig').disabled=i===P.length-1;$('pag').classList.remove('ancho');scrollTo(0,0);if(location.hash!=='#pagina-'+p.n)history.replaceState(null,'','#pagina-'+p.n)};
+const go=k=>{i=Math.max(0,Math.min(P.length-1,k));const p=P[i];$('im').src=p.src;$('im').alt=p.alt;$('n').textContent='Página '+p.n+' de '+P.length+' · se lee de derecha a izquierda';$('ant').disabled=!i;$('sig').disabled=i===P.length-1;$('pag').classList.remove('ancho');scrollTo(0,0);if(location.hash!=='#pagina-'+p.n)history.replaceState(null,'','#pagina-'+p.n)};
 $('nav').hidden=P.length<2;$('ant').onclick=()=>go(i-1);$('sig').onclick=()=>go(i+1);$('pag').onclick=()=>$('pag').classList.toggle('ancho');
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i+1);if(e.key==='ArrowRight')go(i-1)});
 const h=P.findIndex(p=>'#pagina-'+p.n===location.hash);go(h<0?0:h);
 }</script></body></html>
