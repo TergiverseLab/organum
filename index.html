@@ -9,38 +9,55 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Jacquard+24&display=swap">
-<style>
-:root{color-scheme:dark;--k:#050505;--w:#eceee9}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--k) url(fondo.png);color:var(--w);font:19px/1.6 DotGothic16,ui-monospace,monospace;overflow-x:clip}
-img{display:block;image-rendering:pixelated}
-a{color:inherit}
-h1,h2{font-family:"Jacquard 24",DotGothic16,serif;font-weight:400;line-height:.9;margin:0}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.top img{width:100%;height:min(66vh,46vw);min-height:330px;object-fit:cover;background:var(--k)}
-.sep{width:100%;height:40px;object-fit:cover}
-.in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:center;padding:44px 24px 64px}
-.bio h2{font-size:clamp(46px,6vw,70px);margin-bottom:22px}
-.bio p{margin:0 0 14px;max-width:40ch}
-.game{display:block;position:relative;text-decoration:none;border:3px solid var(--w)}
-.game img{width:100%;height:auto}
-.game b{display:block;background:var(--w);color:var(--k);font-weight:400;font-size:26px;text-align:center;padding:12px}
-.game:hover b,.game:focus-visible b{background:var(--k);color:var(--w)}
-.game:focus-visible{outline:4px solid var(--w);outline-offset:4px}
-.more{margin:14px 0 0;font-size:16px}
-@media(max-width:760px){.in{grid-template-columns:minmax(0,1fr);gap:26px;padding:26px 16px 48px}}
-</style></head><body>
+<link rel="stylesheet" href="web.css">
+</head><body>
 <h1 class="vh">Cyberdurum</h1>
 <picture class="top"><source srcset="casa.png" media="(prefers-reduced-motion:reduce)"><img src="casa.gif" width="960" height="320" alt="Cyberdurum: un döner gira sobre un plato de vinilo entre dos brazos robóticos"></picture>
+<nav aria-label="Secciones"><a href="#ratas">Two Rats</a><a href="#organo">El Tecnoórgano</a><a href="#noche">La noche</a><a href="#cuartos">Los cuartos</a><a href="#pasillo">El pasillo</a><a href="#salida">La salida</a></nav>
 <img class="sep" src="sep.gif" alt="">
-<main class="in">
-<section class="bio"><h2>Two Rats</h2>
+<main>
+<div class="in two" id="ratas">
+<section><h2>Two Rats</h2>
 <p>Two rats. Pura inquina night.</p>
 <p>Nos criamos entre un bafle y una freidora.</p>
 <p>Mil y una noches sin dormir haciendo game self service para las masas. Abierto de noche. De día también es de noche.</p>
-<p>Hacemos juegos como se hace un döner: algo enorme gira delante del fuego y las ratas cortan.</p>
+<p>Hacemos juegos como se hace un döner: algo enorme gira delante del fuego y las ratas lo cortan con sus colas de cuchilla.</p>
 <p>Lo que cae, suena.</p>
 <p>Hoy hay Organum.</p></section>
 <section><a class="game" href="juego.html"><picture><source srcset="portada-fija.png" media="(prefers-reduced-motion:reduce)"><img src="portada.gif" width="630" height="500" alt="Organum"></picture><b>Entrar en Organum</b></a>
-<p class="more">En portátil y con auriculares. Contiene parpadeos y sonidos súbitos. <a href="organum.html">Sobre el juego y descarga</a></p></section>
-</main></body></html>
+<p class="small">En portátil y con auriculares. Contiene parpadeos y sonidos súbitos. <a href="organum.html">Sobre el juego y descarga</a></p></section>
+</div>
+<section class="band stack"><img src="ratas.png" alt="Dos ratas con la cola de cuchilla cortan un döner que gira en su puesto"><div class="in"><div class="box"><h3>Qué es Cyberdurum</h3><p>Una desarrolladora de videojuegos raros para jugar a deshoras. Polígono barato, ruido caro y ninguna instrucción en su sitio. Se sirven enrollados: por fuera parecen una cosa, dentro va otra, y al final gotean.</p></div></div></section>
+<div class="in two start" id="organo">
+<section><h2>El Tecnoórgano</h2>
+<p>Lo enchufaron para afinar una nevera y contestó en sol.</p>
+<p>Desde entonces piensa a cincuenta hercios, lo mismo que tu casa. Arrima la oreja al frigorífico: es él, de lejos, masticando.</p>
+<p>No se toca. Se le da la razón, pero afinada. Quien canta mal le hace un regalo: el desafine es su yogur y se lo guarda en una nevera que no está en ningún edificio.</p></section>
+<section><h2>Sábanas desveladas</h2>
+<p>Insomnio textil. Una sábana que nadie duerme fermenta, coge gases de luna y se cree techo.</p>
+<p>No son fantasmas. Al fantasma le falta el cuerpo; a estas les sobra la noche.</p>
+<p>Si te quedas quieto, se arriman. Te toman por colchón, que es lo más bonito que te va a pasar hoy. Prueba: suelta el ratón.</p></section>
+</div>
+<section class="band" id="noche"><img src="plaza.png" alt="Una plaza de noche con bloques de ventanas encendidas, un viaducto y un reloj parado en las 05:59"><div class="in"><div class="box"><p id="clock" aria-label="Las seis menos un minuto, para siempre">05:59:41</p><h2>La tecnorave eterna</h2>
+<p>Empezó un viernes que todavía no ha facturado. A las 05:59 el DJ miró el reloj y el reloj miró al DJ, y a los dos les dio apuro.</p>
+<p>Tapiaron la sala para que no molestara. Suena mejor: la pared le ha puesto cuerpo. Nadie ha pedido salir y nadie ha visto las seis.</p>
+<button id="ear">mantén la oreja aquí</button></div></div></section>
+<section class="in" id="cuartos"><h2>Hikikomorantes del mundo</h2>
+<p>Hikikomori, el que no sale. Orante, el que reza. Morante, el que se queda a vivir. Un hikikomorante hace las tres cosas de lado. Llegaron a la iglesia sin salir del cuarto y se trajeron el cargador.</p>
+<div class="doors" id="doors"></div><div id="voz" aria-live="polite"><h3>Llama a una puerta</h3><p>Todas están cerradas por dentro con muchísima educación.</p></div></section>
+<section class="band" id="pasillo"><canvas id="hall" aria-label="Un pasillo sin fin"></canvas><div class="in"><div class="box right"><h2>El aire que no suena</h2>
+<p>Un órgano es sobre todo aire callado. Ese aire se aburría y se ha puesto a hacer pasillos.</p>
+<p>Moqueta, fluorescente, puerta, moqueta. Huelen a oficina en agosto y a piscina sin nadie. Aquí las esquinas tienen nota: cada corredor es un tubo visto por dentro.</p>
+<p>Se entra por la puerta de la limpieza. Se sale con la oreja por delante.</p></div></div></section>
+<section class="in"><h2>Siete maneras de irse</h2><p>Organum tiene siete finales. Los que encuentres jugando en este navegador se encienden aquí.</p><ul class="list" id="ends"></ul></section>
+<section class="band" id="salida"><img src="lilupeti.png" alt="Lilupeti: una figura altísima con peto y cabeza de luna, y otra pequeña asomada a su bolsillo"><div class="in"><div class="box right"><h2>Lilupeti</h2>
+<p>Se le ha visto a la salida. Siempre a la salida. Nadie lo ha visto entrar.</p>
+<p>Viene en dos tomos: Peti es lo alto y Lilu va en el bolsillo, donde hay calefacción. Entre los dos suman una persona y media, o un andén.</p>
+<p>Esperan un tren que sale cuando amanezca. Se acercan solo si no miras.</p></div></div></section>
+</main>
+<footer><p>Cyberdurum. Abierto de noche.</p><p><a href="juego.html">Entrar en Organum</a></p></footer>
+<canvas id="sheet" aria-hidden="true"></canvas><canvas id="noise" aria-hidden="true"></canvas><div id="blind" hidden></div><div id="neg" hidden></div>
+<div id="opts" hidden><label for="oruido">ruido<input id="oruido" type="range" min="0" max="1" step=".02"></label><label for="oblind">persiana<input id="oblind" type="range" min="0" max="1" step=".02"></label><label for="ohum">zumbido a 50 Hz<input id="ohum" type="checkbox"></label><label for="oneg">negativo<input id="oneg" type="checkbox"></label><label for="osheet">sábana suelta<input id="osheet" type="checkbox"></label><label for="ogrande">letra grande<input id="ogrande" type="checkbox"></label></div>
+<button id="optb" aria-expanded="false" aria-controls="opts">opciones</button>
+<script src="web.js"></script>
+</body></html>
