@@ -1,0 +1,69 @@
+{
+ "tintas": {
+  "negro": "#17120f",
+  "malva": "#8a5a78",
+  "amarillo": "#d9c873",
+  "bermellon": "#d9483a",
+  "crema": "#f3e6c4"
+ },
+ "paneles": {
+  "oliva": "#a9b07a",
+  "verde_botella": "#24402f",
+  "negro": "#17120f"
+ },
+ "gamas": {
+  "trapezoide": [
+   "negro",
+   "malva",
+   "amarillo"
+  ],
+  "demonio": [
+   "negro",
+   "bermellon",
+   "crema"
+  ],
+  "angel": [
+   "negro",
+   "malva",
+   "crema"
+  ]
+ },
+ "orden": [
+  "negro",
+  "malva",
+  "amarillo",
+  "bermellon",
+  "crema"
+ ],
+ "materiales": {
+  "hueso": {
+   "gama": "trapezoide",
+   "tope": 2.0
+  },
+  "croma": {
+   "gama": "trapezoide",
+   "tope": 1.25
+  },
+  "metal": {
+   "gama": "trapezoide",
+   "tope": 2.0
+  },
+  "oxido": {
+   "gama": "demonio",
+   "tope": 1.7
+  },
+  "angel": {
+   "gama": "angel",
+   "tope": 2.0
+  }
+ },
+ "reglas": [
+  "dos o tres tintas por figura sobre panel de color plano",
+  "negro denso para las masas de sombra",
+  "medios tonos y luces por semitono de puntos a 45 grados (el tamaño del punto da el tono)",
+  "luces escasas y concentradas en cara, manos y metal",
+  "sin contorno: borde irregular comido por el negro",
+  "sin magenta ni neón; bermellón solo en demonios, crema solo en consejeros"
+ ],
+ "uso": "gama trapezoide para jóvenes, ancianos, dado y mundo; gamas demonio y angel para los consejeros"
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>dev · voz, sonido y diálogo</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}</style></head>
+<body><canvas id="c"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/dialogo.js"></script>
+<script src="js/lore.js"></script>
+<script>
+// suelo de prueba y tres NPC de pega (cajas). Sus obj registran en consola y en window.registro lo que les piden los diálogos.
+var registro = [];
+function pega(id) { var o = {}; ['tropezar', 'dudar', 'abrir', 'cerrar', 'girar'].forEach(function (m) { o[m] = function () { var a = Array.prototype.slice.call(arguments); registro.push(id + '.' + m + '(' + a.join(',') + ')'); console.log('[obj]', id + '.' + m, a); }; }); return o; }
+H.construir(function () {
+  H.luz.focos.push({ pos: [0, 3, 3], color: [.5, .3, .15], radio: 9 });
+  if (!H.suelos.length) { H.suelo(-20, -20, 20, 20, 0); var g = H.cocer(H.uvMundo(H.xf(new THREE.BoxGeometry(40, .2, 40), 0, -.1, 0), 2)); H.malla(g, H.mat(null, { tinte: [.6, .58, .55] })); H.s.z = 5; }
+  [['joven', 'Trapezoide joven', [0, 0, 2.7], [.95, .8, .9], 1.9], ['anciano', 'Trapezoide anciano', [-3.2, 0, 1], [.6, .85, .8], 2.1], ['relicario', 'Relicario de exvotos', [3.2, 0, 1], [.95, .75, .4], 1.3]].forEach(function (d) {
+    var p = d[2]; H.malla(H.cocer(H.xf(new THREE.BoxGeometry(.6, d[4], .4), p[0], d[4] / 2, p[2])), H.mat(null, { tinte: d[3] }));
+    H.npc({ id: d[0], nombre: d[1], pos: p, radio: .55, obj: pega(d[0]), retrato: { joven: 'rt_joven', anciano: 'rt_anciano' }[d[0]] });   // el relicario no trae retrato: sale el rótulo
+  });
+  // los otros dos árboles (saltador, pomo) se prueban por código: H.dialogo.abrir({id:'pomo', nombre:'Pomo de abismo', pos:[0,0,0], obj:pega('pomo')})
+});
+// el audio arranca en el primer toque, clic o tecla (iniciar se puede llamar las veces que haga falta)
+['touchend', 'pointerdown', 'mousedown', 'keydown'].forEach(function (e) { addEventListener(e, function () { H.audio.iniciar(); }, true); });
+H.arrancar(document.getElementById('c'));
+</script></body></html>

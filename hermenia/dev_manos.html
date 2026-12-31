@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>dev manos</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#caja{position:fixed;left:0;right:0;bottom:0;height:320px;background:rgba(11,16,13,.86);border-top:2px solid #d8cfae;color:#d8cfae;font:14px monospace;padding:12px;box-sizing:border-box;display:none}
+#botones{position:fixed;left:6px;top:6px;font:11px monospace}#botones button{font:inherit;background:#1b2a24;color:#d8cfae;border:1px solid #5e6e5c;margin:0 2px 2px 0;padding:3px 5px}</style></head>
+<body><canvas id="c"></canvas>
+<div id="botones"></div><div id="caja">(caja de diálogo de prueba: ocupa los 320 px de abajo)</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/manos.js"></script>
+<script>
+// Banco de pruebas de las manos: un patio con dos luces (cálida y fría), un bulto con el que "hablar" y un paseo automático.
+// demo.andar=true/false; demo.caja(bool) abre la caja de diálogo falsa; botones arriba para poses y gestos.
+var demo = { andar: /quieto/.test(location.search) ? false : true, caja: function (v) { H.bloqueado = !!v; document.getElementById('caja').style.display = v ? 'block' : 'none'; } };
+H.pedir('nv_losa', 'nv_piedra', 'nv_ladrillo');
+H.construir(function () {
+  H.luz.ambiente = [.34, .36, .42]; H.luz.sol = { dir: [.4, .8, .45], color: [.8, .7, .52] };
+  H.luz.focos.push({ pos: [-6, 2, -6], color: [1.2, .35, .1], radio: 9 }, { pos: [7, 2, 5], color: [.1, .8, 1.1], radio: 9 });
+  H.niebla = { color: [.56, .62, .6], cerca: 5, lejos: 38 };
+  H.suelo(-20, -20, 20, 20, 0);
+  var gs = [H.xf(new THREE.BoxGeometry(40, .2, 40), 0, -.1, 0)], i;
+  H.malla(H.cocer(H.uvMundo(H.fundir(gs), 2.5)), H.mat('nv_losa'));
+  var ps = []; for (i = 0; i < 10; i++) { var a = i / 10 * 6.283; ps.push(H.xf(new THREE.BoxGeometry(1.1, 5 + (i % 3), 1.1), Math.cos(a) * 11, 2.5, Math.sin(a) * 11)); ps.push(H.xf(new THREE.BoxGeometry(1.5, .5, 1.5), Math.cos(a) * 11, .25, Math.sin(a) * 11)); }
+  H.malla(H.cocer(H.uvMundo(H.fundir(ps), 2), { oclusion: 3 }), H.mat('nv_piedra'));
+  H.malla(H.cocer(H.uvMundo(H.xf(new THREE.BoxGeometry(.7, 1.9, .5), 0, .95, -1.5), 1.2), { oclusion: 2 }), H.mat('nv_ladrillo'));
+  H.npc({ id: 'bulto', nombre: 'Bulto', pos: [0, 0, -1.5], radio: .6 });
+  H.s.x = 0; H.s.z = 6; H.s.yaw = 0;
+  var B = document.getElementById('botones');
+  [['quieta', function () { H.manos.pose('quieta'); }], ['señala', function () { H.manos.pose('senala'); }], ['abierta', function () { H.manos.pose('abierta'); }], ['auto', function () { H.manos.pose('auto'); }],
+   ['empujar', function () { H.manos.gesto('empujar'); }], ['tirar', function () { H.manos.gesto('tirar'); }], ['andar', function () { demo.andar = !demo.andar; }], ['caja', function () { demo.caja(!H.bloqueado); }]]
+    .forEach(function (b) { var e = document.createElement('button'); e.textContent = b[0]; e.onclick = b[1]; B.appendChild(e); });
+});
+H.cada(function (dt) {                                   // paseo en círculo, para ver el vaivén sin tocar nada
+  if (!demo.andar || H.bloqueado) return; var S = H.s; S.yaw += dt * .32; var nx = S.x - Math.sin(S.yaw) * 2.6 * dt, nz = S.z - Math.cos(S.yaw) * 2.6 * dt; if (H.libre(nx, nz, S.y)) { S.x = nx; S.z = nz; }
+});
+H.arrancar(document.getElementById('c'));
+</script></body></html>

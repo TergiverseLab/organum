@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Hermenia</title>
+<style>
+@font-face{font-family:"Special Elite";src:url(fuentes/special-elite-latin-400-normal.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+/* interfaz de fanzine fotocopiado en blanco y negro, como Organum: el mundo va en color, los marcos y menús no */
+:root{--hd-r:#0c0c0c!important;--hd-a:#0c0c0c!important;--hd-n:#0c0c0c!important;--hd-c:#efefe9!important}
+#hd-papel,#hd-pagina,.hd-ficha,#hd-ficha{filter:grayscale(1) contrast(1.7) brightness(1.08)}
+@media (orientation:portrait){#hd-visor{width:100%!important;aspect-ratio:auto!important;height:60vh!important}}
+.hd{font-family:"Special Elite","Courier New",monospace!important}
+#mira{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:1px solid #fff;mix-blend-mode:difference;pointer-events:none;z-index:9;transform:rotate(45deg)}
+#fogon{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8;mix-blend-mode:difference}
+#portada{position:fixed;inset:0;z-index:20;background:#efefe9;color:#0c0c0c;font:15px/1.5 "Special Elite","Courier New",monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;box-sizing:border-box;
+ background-image:radial-gradient(#0c0c0c 1px,transparent 1.4px);background-size:5px 5px;background-blend-mode:multiply}
+#portada div{background:#efefe9;border:3px solid #0c0c0c;outline:1px solid #0c0c0c;outline-offset:4px;padding:22px 18px;max-width:330px;transform:rotate(-1.2deg)}
+#portada h1{font-size:44px;margin:0 0 6px;letter-spacing:.06em}#portada b{display:inline-block;margin-top:16px;background:#0c0c0c;color:#efefe9;padding:8px 16px}
+</style></head>
+<body><canvas id="c"></canvas><i id="mira"></i><i id="fogon"></i>
+<div id="portada"><div><h1>HERMENIA</h1>Donde los abismos tienen pomo.<br><br>Pulgar izquierdo: andar.<br>Pulgar derecho: mirar.<br>Toque: hablar, o disparar en la tómbola.<br><b>TOCA PARA ENTRAR</b></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/seres.js"></script>
+<script src="js/criaturas.js"></script>
+<script src="js/garganta.js"></script>
+<script src="js/manos.js"></script>
+<script src="js/dialogo.js"></script>
+<script src="js/lore.js"></script>
+<script>
+H.viajar = function (a) { if (a === 'organum') location.href = '../juego.html'; };
+var portada = document.getElementById('portada'), fogon = document.getElementById('fogon');
+H.bloqueado = true;
+portada.addEventListener('pointerdown', function () { portada.remove(); H.bloqueado = false; try { H.audio.iniciar(); } catch (e) { } if (H.dialogo.lugar) H.dialogo.lugar('HERMENIA', 'Donde los abismos tienen pomo.'); });
+H.cada(function (dt) { var K = H.Criaturas; if (K.destello > 0) { K.destello -= dt; fogon.style.opacity = K.destello > 0 ? .8 : 0; } });
+H.Criaturas.alMorir = function () { if (H.dialogo.ranura) H.dialogo.ranura('exvotos', 'Exvotos', H.Criaturas.muertos); };
+H.arrancar(document.getElementById('c'), function () { if (H.dialogo.maquetar) H.dialogo.maquetar(true); });
+</script></body></html>
