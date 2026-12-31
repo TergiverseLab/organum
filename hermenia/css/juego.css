@@ -1,0 +1,43 @@
+/* Interfaz DENTRO del juego: sin página ni marcos. El 3D ocupa toda la pantalla; el texto flota abajo sobre negro. */
+html,body{margin:0;height:100%;background:#05030a;overflow:hidden;touch-action:none}
+canvas{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;border-radius:0!important;image-rendering:pixelated}
+:root{--hd-r:#a8ff3c!important;--hd-a:#ff66c4!important;--hd-n:#efe6cf!important;--hd-c:transparent!important}
+#hd-papel{display:none!important}
+#hd-pagina{padding:0!important;gap:0!important;display:block!important}
+#hd-visor{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border:0!important;outline:0!important;border-radius:0!important}
+.hd-marco{border:0!important;outline:0!important;border-radius:0!important}.hd-marco:before,.hd-marco:after{display:none!important}
+.hd-crema{background:none!important}
+#hd-figura{display:none!important}
+.hd{color:#efe6cf!important;text-shadow:1px 1px 0 #05030a,-1px 0 0 #05030a,0 2px 0 #05030a}
+#hd-lado{position:fixed!important;left:0;right:0;bottom:0;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));gap:6px!important;max-height:62vh;display:flex;flex-direction:column;justify-content:flex-end}
+#hd-banda{background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 2px!important;min-height:0!important;color:#a8ff3c!important;border-bottom:1px solid #a8ff3c}
+#hd-nombre{font-size:19px!important;letter-spacing:.12em!important;color:#a8ff3c}
+#hd-bficha{background:#a8ff3c!important;color:#05030a!important;text-shadow:none!important;box-shadow:none!important;border-radius:0!important}
+#hd-caja{margin:0!important;padding:8px 10px 6px!important;background:linear-gradient(rgba(5,3,10,0),rgba(5,3,10,.82) 18%)!important}
+#hd-texto{font-size:21px!important;color:#efe6cf}
+.hd-clave{color:#ff66c4!important}
+#hd-ops button{border-top:1px solid rgba(168,255,60,.35)!important;color:#efe6cf;font-size:19px!important}
+#hd-ops button:active,#hd-ops button.hd-activa{color:#a8ff3c!important}
+#hd-ops button.hd-tenue{color:#9a8f88!important}
+.hd-rb{background:#a8ff3c!important}
+#hd-fin{position:fixed!important;left:10px;top:calc(10px + env(safe-area-inset-top,0px));border:0!important;margin:0!important;padding:0!important}#hd-fin:after{display:none}
+.hd-ran{width:38px!important;height:38px!important;border:1px solid #a8ff3c!important;border-radius:0!important;box-shadow:none!important;background:rgba(5,3,10,.6)}
+.hd-ran u{background:#ff66c4!important;color:#05030a!important;text-shadow:none!important;border-radius:0!important}
+.hd-ic-antirreloj{border-color:#efe6cf!important}.hd-ic-antirreloj:before{background:#ff66c4!important}.hd-ic-antirreloj:after{background:#efe6cf!important}.hd-ic-corona{background:#efe6cf!important}
+#hd-npag{display:none}
+#hd-ltit{background:none!important;color:#efe6cf!important;font-size:34px!important;letter-spacing:.2em!important;box-shadow:none!important}#hd-ltit .hd-rb{display:none}
+#hd-lsub{border:0!important;color:#a8ff3c;font-size:18px!important}
+/* fuera de diálogo: ni banda ni texto; solo, si hay alguien cerca, la invitación a hablar */
+body:not(.hablando) #hd-banda,body:not(.hablando) #hd-texto{display:none!important}
+body:not(.hablando) #hd-caja{background:none!important}
+/* ficha: hoja negra a pantalla completa */
+#hd-ficha{background:#05030a!important;background-image:none!important}
+#hd-fbanda,#hd-fvolver{background:none!important;border:1px solid #a8ff3c;border-radius:0!important;box-shadow:none!important;color:#a8ff3c!important}
+#hd-fpanel{background:#17102e!important}.hd-fcaja h3{background:#a8ff3c!important;color:#05030a!important;text-shadow:none;border-radius:0!important}
+.hd-fcaja{border:1px solid rgba(168,255,60,.4)!important}#hd-fpie:before{border-color:#a8ff3c!important}
+#mira{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px;border:1px solid #a8ff3c;pointer-events:none;z-index:9;transform:rotate(45deg)}
+#portada{position:fixed;inset:0;z-index:50;background:#05030a;color:#efe6cf;font:19px/1.4 "Grenze Gotisch",Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;box-sizing:border-box}
+#portada h1{font-size:58px;margin:0;letter-spacing:.16em;color:#a8ff3c;font-weight:600}#portada b{display:block;margin-top:22px;color:#ff66c4;letter-spacing:.2em;animation:lat 1s steps(2) infinite}
+@keyframes lat{50%{opacity:.3}}
+
+#hd-bficha,#hd-ficha{display:none!important}

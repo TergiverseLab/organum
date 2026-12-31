@@ -6,7 +6,8 @@ var H = {
   suelos: [], muros: [], npcs: [], sitios: {},
   luz: { ambiente: [.42, .4, .46], sol: { dir: [.4, .8, .45], color: [.75, .68, .55] }, focos: [] },
   niebla: { color: [.62, .66, .68], cerca: 6, lejos: 60 },
-  post: { corto: 300, niveles: 28 }, t: 0
+  post: { corto: 300, niveles: 28,   // paleta de 16 tintas: toda la imagen se imprime con ellas (dos más cercanas, tramadas en damero)
+    paleta: ['#05030a', '#17102e', '#2e1b5c', '#5b2a8c', '#b23aa8', '#ff66c4', '#6e1034', '#e2383f', '#ff9a3c', '#ffe27a', '#efe6cf', '#9a8f88', '#474257', '#1e6f6c', '#3ce0c8', '#a8ff3c'] }, t: 0
 };
 H.pedir = function () { for (var i = 0; i < arguments.length; i++) H.pedidas[arguments[i]] = 1; };       // texturas tex/NOMBRE.png
 H.construir = function (fn) { H.alConstruir.push(fn); };                                                 // fn(escena), tras cargar texturas
@@ -84,12 +85,14 @@ H.arrancar = function (lienzo, hecho) {
   var R = H.R = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'low-power' }); R.outputColorSpace = THREE.LinearSRGBColorSpace;
   var esc = H.escena = new THREE.Scene(), cam = H.camara = new THREE.PerspectiveCamera(66, 1, .06, 400); cam.rotation.order = 'YXZ'; esc.background = new THREE.Color(0);
   var oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), pe = new THREE.Scene(), rt;
-  var fin = new THREE.ShaderMaterial({ uniforms: { a: { value: null }, niv: { value: 28 }, t: H.uni.t }, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-    fragmentShader: ['uniform sampler2D a; uniform float niv, t; varying vec2 v;',
+  var fin = new THREE.ShaderMaterial({ uniforms: { a: { value: null }, niv: { value: 28 }, t: H.uni.t, pal: { value: H.post.paleta.map(function (h) { var n = parseInt(h.slice(1), 16); return new THREE.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); }) }, usaPal: { value: 1 } }, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: ['uniform sampler2D a; uniform float niv, t, usaPal; uniform vec3 pal[16]; varying vec2 v;',
       'float bayer(vec2 p){ vec2 q = floor(mod(p, 4.)); float i = q.x + q.y * 4., m = 5.;',
       ' if(i<.5)m=0.;else if(i<1.5)m=8.;else if(i<2.5)m=2.;else if(i<3.5)m=10.;else if(i<4.5)m=12.;else if(i<5.5)m=4.;else if(i<6.5)m=14.;else if(i<7.5)m=6.;',
       ' else if(i<8.5)m=3.;else if(i<9.5)m=11.;else if(i<10.5)m=1.;else if(i<11.5)m=9.;else if(i<12.5)m=15.;else if(i<13.5)m=7.;else if(i<14.5)m=13.; return (m + .5) / 16.; }',
-      'void main(){ vec3 c = texture2D(a, v).rgb; vec2 d = v - .5; c *= 1. - dot(d, d) * .55; c = floor(c * niv + bayer(gl_FragCoord.xy)) / niv; gl_FragColor = vec4(c, 1.); }'].join('\n') });
+      'void main(){ vec3 c = texture2D(a, v).rgb; vec2 d = v - .5; c *= 1. - dot(d, d) * .55; float by = bayer(gl_FragCoord.xy);',
+      ' if (usaPal > .5) { float d1 = 9., d2 = 9.; vec3 p1 = pal[0], p2 = pal[0]; for (int i = 0; i < 16; i++) { vec3 q = c - pal[i]; float dd = dot(q * vec3(.9, 1.2, .8), q); if (dd < d1) { d2 = d1; p2 = p1; d1 = dd; p1 = pal[i]; } else if (dd < d2) { d2 = dd; p2 = pal[i]; } }',
+      '  float f = sqrt(d1) / (sqrt(d1) + sqrt(d2) + 1e-5); c = by < f * 1.05 ? p2 : p1; } else c = floor(c * niv + by) / niv; gl_FragColor = vec4(c, 1.); }'].join('\n') });
   pe.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fin));
   function talla() { var w = innerWidth, h = innerHeight, k = H.post.corto / Math.min(w, h), W = Math.round(w * k), Hh = Math.round(h * k); R.setPixelRatio(1); R.setSize(W, Hh, false); cam.aspect = w / h; cam.fov = w < h ? 74 : 62; cam.updateProjectionMatrix();
     if (rt) rt.dispose(); rt = new THREE.WebGLRenderTarget(W, Hh, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); H.uni.res.value.set(W, Hh); }

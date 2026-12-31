@@ -36,7 +36,7 @@
     H.luz.focos.push({ pos: [0, 9, -52], color: [1.8, .5, .3], radio: 26 }, { pos: [-22, 4, -20], color: [.2, 1.2, 1.4], radio: 14 }, { pos: [22, 4, -20], color: [1.4, .2, 1.2], radio: 16 }, { pos: [18, 3, 22], color: [.6, 1.5, .3], radio: 14 }, { pos: [-18, 3, 22], color: [1.5, 1.1, .2], radio: 14 });
 
     // ---- suelos ----
-    H.suelo(-27, -60, 27, 37, 0);
+    H.suelo(-27, -60, 27, 37, 0); H.suelo(-68, -28, -26, 13, 0); H.suelo(26, -28, 68, 13, 0);
     H.malla(H.cocer(H.uvMundo(caja(9, .3, 97, 0, -.1, -11.5), 9)), H.mat('gg_lengua_v', { tinte: [.8, .75, .9] }));
     var lat = [caja(22.5, .3, 97, -15.75, -.15, -11.5), caja(22.5, .3, 97, 15.75, -.15, -11.5)];
     H.malla(H.cocer(H.uvMundo(H.fundir(lat), 7)), H.mat('lb_losa_vga', { tinte: [.95, .9, 1.1] }));
@@ -71,10 +71,10 @@
     H.malla(H.cocer(H.uvMundo(caja(70, 34, 1, 0, 15, -60.2), 8)), H.mat('gg_mucosa', { tinte: [.5, .3, .4] })); H.muro(-27, -60.5, 27, -58.6);
     // muros laterales y de entrada: bocas repetidas en hilera
     var M = [], Mv = [];
-    for (i = 0; i < 9; i++) for (s = -1; s <= 1; s += 2) { (i % 2 ? M : Mv).push(boca(s * 27, 6, 31 - i * 11, 8, -s * Math.PI / 2)); }
+    for (i = 0; i < 9; i++) for (s = -1; s <= 1; s += 2) { if (i === 3 || i === 4) continue; (i % 2 ? M : Mv).push(boca(s * 27, 6, 31 - i * 11, 8, -s * Math.PI / 2)); }
     for (i = -2; i <= 2; i++) if (i) M.push(boca(i * 10, 6, 37, 8, Math.PI));
     H.malla(H.blanco(H.fundir(M)), H.mat('lb_vid_rey_vga', { plano: true, brillo: 1.1 })); H.malla(H.blanco(H.fundir(Mv)), H.mat('lb_vid_azul_vga', { plano: true, brillo: 1.1 }));
-    H.muro(-28, -61, -26.6, 38); H.muro(26.6, -61, 28, 38); H.muro(-28, 36.6, 28, 38);
+    H.muro(-28, -61, -26.6, -17); H.muro(26.6, -61, 28, -17); H.muro(-28, 2, -26.6, 38); H.muro(26.6, 2, 28, 38); H.muro(-28, 36.6, 28, 38);
 
     // ---- campanillas: úvulas de tres bolas, la mayor en la boca mayor y una bajo cada pórtico ----
     function uvula(x, y, z, e) { var g = new THREE.Group(), m = H.mat('gg_uvula', { viva: false, tinte: [1.3, .9, .9] }), j;
@@ -98,11 +98,6 @@
       cartel('lb_cara_mascarilla_vga', x, hh * .8 + .15, z2 + .12, .62, .47, i + k, true); cartel('lb_mano_relicario_vga', x - .55, hh * .8, z2 + .1, .5, .25, 0, true); cartel('lb_mano_relicario_vga', x + .55, hh * .8, z2 + .1, .5, .25, 0, true); }
     H.malla(H.cocer(H.uvMundo(H.fundir(P), 1)), H.mat('lb_vid_santos_vga')); H.malla(H.cocer(H.uvMundo(H.fundir(Pv), 1)), H.mat('gg_lengua_v'));
 
-    // ---- puerta del Cruasilo (fachada de tubos de órgano, a la izquierda) ----
-    var O = []; for (i = 0; i < 13; i++) { var a = Math.abs(i - 6); O.push(H.xf(new THREE.CylinderGeometry(.28, .28, 11 - a * 1.3, 6).toNonIndexed(), -25.6, (11 - a * 1.3) / 2, -20 + (i - 6) * .62)); }
-    H.malla(H.cocer(H.uvMundo(H.fundir(O), 2.2), { oclusion: 3 }), H.mat('lb_organo_vga', { tinte: [1.2, 1.25, 1.3] }));
-    H.malla(H.cocer(H.uvMundo(caja(.4, 3.2, 2, -25.2, 1.6, -20), 2)), H.mat('lb_encaje_arana_vga', { tinte: [.3, .3, .35] }));
-
     // ---- drones que transportan vírgenes: dos órbitas en espejo ----
     function dron(sig) { var g = new THREE.Group(), cu = H.mat('lb_circuito_vga', { plano: true, tinte: [.9, 1.2, 1] }), he = [];
       H.malla(H.blanco(H.uvMundo(new B(1.3, .22, 1.3).toNonIndexed(), 1)), cu, g).position.y = 2.9;
@@ -114,21 +109,19 @@
     dron(1); dron(-1);
 
     // ---- seres y sitios ----
-    H.sitios = { inicio: [0, 0, 33], joven: [0, 0, 24], ancianos: [-2.6, 0, 16], caverna: [0, 0, -55], puerta_cruasilo: [-24.2, 0, -20], plantacion: [-19, 0, 26], tombola: [17, 0, -18], drones: [0, 0, -15] };
+    H.sitios = { inicio: [0, 0, 33], joven: [0, 0, 24], ancianos: [-2.6, 0, 16], caverna: [0, 0, -55], puerta_cruasilo: [-64, 0, -7.5], plantacion: [-19, 0, 26], tombola: [47, 0, -7.5], drones: [0, 0, -15] };
     if (H.Seres) {
       var jv = H.Seres.joven({ pos: [1.6, 0, 24], yaw: -1.2, semilla: 4 }); H.npc({ id: 'joven', nombre: 'Trapezoide joven', pos: [1.6, 0, 24], radio: .6, obj: jv, retrato: 'rt_joven' });
       var an = H.Seres.anciano({ pos: [-2.6, 0, 15], yaw: 1, cual: 'a' }); H.npc({ id: 'anciano', nombre: 'Trapezoide anciano', pos: [-2.6, 0, 15], radio: .6, obj: an, retrato: 'rt_anciano' });
       H.Seres.anciano({ pos: [2.8, 0, 1], yaw: -1, cual: 'b' }); H.Seres.dado({ pos: [-1.5, 0, 20] });
     }
     H.npc({ id: 'caverna', nombre: 'Caverna mutable', pos: [0, 0, -56.5], radio: 2.5 });
-    H.npc({ id: 'puerta', nombre: 'Puerta del Cruasilo', pos: [-24.6, 0, -20], radio: 1, destino: 'cruasilo' });
     H.npc({ id: 'cristo', nombre: 'Cristo cultivado', pos: [-18.3, 0, 28], radio: .8 });
-    H.npc({ id: 'relicario', nombre: 'Relicario de exvotos', pos: [9.2, 0, 30], radio: .8 });
     if (H.Criaturas) { var K = H.Criaturas;
       K.ser('ecoico', 'Ecoico', [9.5, 0, 12], 11, { cara: 'cara_fayum_joven', talla: 1.5 }); K.ser('ultronico', 'Ultrónico', [-9.5, 0, -2], 23, { cara: 'cara_maniqui_a', piel: 'lb_oxido_vga', talla: 1.9 });
       K.ser('serpiente', 'Serpiente de enamorado', [9.5, 0, -30], 37, { cara: 'cara_cera', piel: 'lb_brillo_lentejuelas_vga', talla: 2.2 }); K.ser('corona', 'Corona de antidudas', [-9.5, 0, -44], 41, { cara: 'cara_rey', talla: 1.3, flota: true });
       K.ser('pomo', 'Pomo de abismo', [0, 0, -30], 53, { cara: 'obj_buho', piel: 'lb_brillo_holo_vga', talla: 1.6, flota: true }); K.ser('saltador', 'Saltador', [3, 0, -46], 67, { cara: 'cara_momia', talla: 1.7 });
-      K.tombola(13, -32, 25.5, -8, 7); }
+      }
     H.s.x = 0; H.s.z = 33; H.s.yaw = 0;
   });
 
