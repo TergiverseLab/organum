@@ -94,8 +94,8 @@
     // ---- plantación de cristos cultivados (izquierda, cerca de la entrada) ----
     var P = [], Pv = [], pr = azar(3);
     for (i = 0; i < 4; i++) for (k = 0; k < 4; k++) { var x = -23.5 + i * 2.6, z2 = 31 - k * 3, hh = 1.6 + pr() * 1.6;
-      P.push(caja(.16, hh, .16, x, hh / 2, z2), caja(1.1, .16, .16, x, hh * .8, z2)); Pv.push(caja(.7, .5, .7, x, .25, z2));
-      cartel('lb_cara_mascarilla_vga', x, hh * .8 + .15, z2 + .12, .62, .47, i + k, true); cartel('lb_mano_relicario_vga', x - .55, hh * .8, z2 + .1, .5, .25, 0, true); cartel('lb_mano_relicario_vga', x + .55, hh * .8, z2 + .1, .5, .25, 0, true); }
+      P.push(caja(.1, hh, .1, x, hh / 2, z2)); Pv.push(caja(.7, .5, .7, x, .25, z2));
+      cartel('lb_obj_rosa_vga', x, hh + .35, z2, .9, .7, i + k, true); }
     H.malla(H.cocer(H.uvMundo(H.fundir(P), 1)), H.mat('lb_vid_santos_vga')); H.malla(H.cocer(H.uvMundo(H.fundir(Pv), 1)), H.mat('gg_lengua_v'));
 
     // ---- drones que transportan vírgenes: dos órbitas en espejo ----
@@ -105,7 +105,7 @@
       H.malla(H.blanco(H.uvMundo(new THREE.ConeGeometry(.75, 2.3, 7).toNonIndexed(), .8)), H.mat('lb_terciopelo_vga', { plano: true, tinte: [.5, .7, 1.5] }), g).position.y = 1.15;
       var cara = H.malla(new THREE.PlaneGeometry(.6, .8), H.mat('lb_cara_fayum_joven_vga', { plano: true, corte: .5 }), g); cara.position.y = 2.25;
       var halo = H.malla(H.blanco(new THREE.TorusGeometry(.55, .05, 4, 12).toNonIndexed()), H.mat('lb_brillo_purpurina_vga', { plano: true, tinte: [1.6, 1.3, .3] }), g); halo.position.y = 2.3;
-      esc.add(g); var n = H.npc({ id: 'dron_virgen' + (sig > 0 ? 1 : 2), arbol: 'dron_virgen', nombre: 'Virgen transportada', pos: [0, 0, 0], radio: .8 }); drones.push({ g: g, he: he, cara: cara, halo: halo, s: sig, n: n }); }
+      esc.add(g); var n = H.npc({ id: 'dron_virgen' + (sig > 0 ? 1 : 2), arbol: 'dron_virgen', nombre: 'Dron con virgen pequeña', pos: [0, 0, 0], radio: .8 }); drones.push({ g: g, he: he, cara: cara, halo: halo, s: sig, n: n }); }
     dron(1); dron(-1);
 
     // ---- seres y sitios ----
@@ -113,15 +113,13 @@
     if (H.Seres) {
       var jv = H.Seres.joven({ pos: [1.6, 0, 24], yaw: -1.2, semilla: 4 }); H.npc({ id: 'joven', nombre: 'Trapezoide joven', pos: [1.6, 0, 24], radio: .6, obj: jv, retrato: 'rt_joven' });
       var an = H.Seres.anciano({ pos: [-2.6, 0, 15], yaw: 1, cual: 'a' }); H.npc({ id: 'anciano', nombre: 'Trapezoide anciano', pos: [-2.6, 0, 15], radio: .6, obj: an, retrato: 'rt_anciano' });
-      H.Seres.anciano({ pos: [2.8, 0, 1], yaw: -1, cual: 'b' }); H.Seres.dado({ pos: [-1.5, 0, 20] });
+      var sa = H.Seres.anciano({ pos: [3.2, 0, -27], yaw: 3.1, cual: 'b' }); H.npc({ id: 'saltador', nombre: 'Anciano al borde', pos: [3.2, 0, -27], radio: .7, obj: sa, retrato: 'rt_anciano' }); H.Seres.dado({ pos: [-1.5, 0, 20] });
     }
     H.npc({ id: 'caverna', nombre: 'Caverna mutable', pos: [0, 0, -56.5], radio: 2.5 });
-    H.npc({ id: 'cristo', nombre: 'Cristo cultivado', pos: [-18.3, 0, 28], radio: .8 });
+    H.npc({ id: 'jardin', nombre: 'Flores del jardín lateral', pos: [-18.3, 0, 28], radio: 1.2 });
     if (H.Criaturas) { var K = H.Criaturas;
-      K.ser('ecoico', 'Ecoico', [9.5, 0, 12], 11, { cara: 'cara_fayum_joven', talla: 1.5 }); K.ser('ultronico', 'Ultrónico', [-9.5, 0, -2], 23, { cara: 'cara_maniqui_a', piel: 'lb_oxido_vga', talla: 1.9 });
-      K.ser('serpiente', 'Serpiente de enamorado', [9.5, 0, -30], 37, { cara: 'cara_cera', piel: 'lb_brillo_lentejuelas_vga', talla: 2.2 }); K.ser('corona', 'Corona de antidudas', [-9.5, 0, -44], 41, { cara: 'cara_rey', talla: 1.3, flota: true });
-      K.ser('pomo', 'Pomo de abismo', [0, 0, -30], 53, { cara: 'obj_buho', piel: 'lb_brillo_holo_vga', talla: 1.6, flota: true }); K.ser('saltador', 'Saltador', [3, 0, -46], 67, { cara: 'cara_momia', talla: 1.7 });
-      }
+      for (var e = 0; e < 4; e++) { var ea = e / 4 * 6.283; K.ser('ecoico' + e, 'Ecoico', [Math.cos(ea) * 4.5, 0, -50 + Math.sin(ea) * 3], 11 + e * 7, { cara: 'cara_fayum_joven', talla: 1.35 }).corro = ea; }
+      K.ser('ultronico', 'Ultrónico', [-9.5, 0, -46], 23, { cara: 'cara_maniqui_a', piel: 'lb_oxido_vga', talla: 1.9 }); }
     H.s.x = 0; H.s.z = 33; H.s.yaw = 0;
   });
 
@@ -132,8 +130,8 @@
     for (i = 0; i < sprites.length; i++) { var s = sprites[i]; s.m.rotation.y = cy; if (!s.q) s.m.position.y = s.y + Math.sin(t * 1.3 + s.f) * .25; }
     for (i = 0; i < uvulas.length; i++) { var u = uvulas[i]; u.g.rotation.z = Math.sin(t * 1.7 + u.f) * .22; u.g.rotation.x = Math.sin(t * 1.1 + u.f) * .12; u.g.scale.y = 1 + Math.sin(t * 2.3 + u.f) * .08; }
     for (i = 0; i < 4; i++) if (luces['m' + i]) luces['m' + i].uniforms.brillo.value = (Math.floor(t * 3) % 4 === i) ? 2.2 : .7;
-    for (i = 0; i < drones.length; i++) { var d = drones[i], a = t * .22 * d.s + (d.s > 0 ? 0 : Math.PI), x = Math.sin(a) * 3.4 * d.s, z = -15 + Math.cos(a) * 22;
-      d.g.position.set(x, .9 + Math.sin(t * 2 + i) * .25, z); d.g.rotation.z = Math.sin(t * 1.4 + i) * .07; d.cara.rotation.y = cy; d.halo.rotation.y = cy;
+    for (i = 0; i < drones.length; i++) { var d = drones[i], a = t * .22 * d.s + (d.s > 0 ? 0 : Math.PI), x = 47 + Math.sin(a) * 15 * d.s, z = -7.5 + Math.cos(a) * 15;
+      d.g.position.set(x, 2.2 + Math.sin(t * 2 + i) * .4, z); d.g.rotation.z = Math.sin(t * 1.4 + i) * .07; d.cara.rotation.y = cy; d.halo.rotation.y = cy;
       for (var j = 0; j < 4; j++) d.he[j].rotation.y = t * 40 + j; d.n.pos[0] = x; d.n.pos[2] = z; }
   });
 })();

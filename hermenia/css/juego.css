@@ -41,3 +41,4 @@ body:not(.hablando) #hd-caja{background:none!important}
 @keyframes lat{50%{opacity:.3}}
 
 #hd-bficha,#hd-ficha{display:none!important}
+#objetivo{position:fixed;right:10px;top:calc(12px + env(safe-area-inset-top,0px));max-width:58%;text-align:right;font:500 15px/1.15 "Grenze Gotisch",Georgia,serif;color:#a8ff3c;text-shadow:1px 1px 0 #05030a,-1px -1px 0 #05030a;pointer-events:none;z-index:9}

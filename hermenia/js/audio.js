@@ -39,9 +39,10 @@
     if (ctxDePrueba && ctxDePrueba.createGain && ctxDePrueba.destination) { c = ctxDePrueba; A._prueba = true; }
     else { try { c = new AC(); } catch (e) { c = null; return A; } }
     A.ctx = c;
-    var lim = c.createDynamicsCompressor(); lim.threshold.value = -20; lim.knee.value = 10; lim.ratio.value = 12; lim.attack.value = .004; lim.release.value = .25; lim.connect(c.destination);
-    maestro = G(0, lim); maestro.gain.setValueAtTime(0, c.currentTime); maestro.gain.linearRampToValueAtTime(A.volumen, c.currentTime + (A._prueba ? .05 : 1.5));
-    bAmb = G(1, maestro); bVoz = G(.9, maestro); bFx = G(.8, maestro); bCoro = G(0, maestro); bMus = G(.8, maestro);
+    var lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 12; lim.ratio.value = 3; lim.attack.value = .02; lim.release.value = .3; lim.connect(c.destination);
+    var grave = F('highpass', 115, .5, lim), agudo = F('lowpass', 7000, .5, grave);   // un altavoz de móvil no da los graves de 25 Hz: los rompe. Se cortan antes de salir
+    maestro = G(0, agudo); maestro.gain.setValueAtTime(0, c.currentTime); maestro.gain.linearRampToValueAtTime(A.volumen, c.currentTime + (A._prueba ? .05 : 1.5));
+    bAmb = G(.3, maestro); bVoz = G(.5, maestro); bFx = G(.4, maestro); bCoro = G(0, maestro); bMus = G(.4, maestro);
     A._buses = { amb: bAmb, voz: bVoz, fx: bFx, coro: bCoro, mus: bMus };
     blanco = bufRuido(3, false); marron = bufRuido(5, true);
     ambiente();
